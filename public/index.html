@@ -331,7 +331,7 @@ dialog .row .btn{min-height:44px;min-width:96px;justify-content:center}
 .flow{padding:6px 16px}.frow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
 .frow small{display:block;color:var(--mute);font-size:12px}.frow b{font-weight:600;font-size:15px;flex:none}.frow span{flex:1}
 .frow.tot{border-bottom:0;padding:8px 0}
-.flow .frow:nth-last-child(3){border-bottom-width:2px}
+
 .btn.danger{color:var(--down);border-color:color-mix(in srgb,var(--down) 35%,var(--line))}.btn.danger:hover{background:color-mix(in srgb,var(--down) 10%,transparent);border-color:var(--down)}
 #tradeCalc{background:var(--muted);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0;color:var(--fg);font-size:13px}
 #frmErr:not(:empty),#setMsg:not(:empty){color:var(--down)}
@@ -906,10 +906,15 @@ function viewHistory(){
 /* ---------- edit dialog ---------- */
 const fmtMoney=v=>v==null||v===''||isNaN(+v)?'':new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(+v);
 const parseMoney=x=>{const t=String(x??'').trim();if(!t)return NaN;return +t.replace(/\./g,'').replace(/\s/g,'').replace(',','.')};
-const F=(id,label,type='text',v='',extra='')=>type==='money'
+const parseDec=x=>{let t=String(x??'').trim().replace(/\s/g,'');if(!t)return NaN;
+  if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if((t.match(/\./g)||[]).length>1)t=t.replace(/\./g,'');return +t};
+const fmtDec=v=>v==null||v===''||isNaN(+v)?'':new Intl.NumberFormat('vi-VN',{maximumFractionDigits:8}).format(+v);
+const F=(id,label,type='text',v='',extra='')=>type==='decimal'
+  ?`<label class="field">${label}<input id="f_${id}" name="${id}" type="text" class="dec" inputmode="decimal" autocomplete="off" value="${esc(fmtDec(v))}" placeholder="VD: 101.831,74" ${extra}></label>`
+  :type==='money'
   ?`<label class="field">${label}<input id="f_${id}" name="${id}" type="text" class="money" inputmode="numeric" autocomplete="off" value="${esc(fmtMoney(v))}" ${extra}></label>`
   :`<label class="field">${label}<input id="f_${id}" name="${id}" type="${type}" value="${esc(v??'')}" ${type==='number'?'step="any" inputmode="decimal"':''} ${extra}></label>`;
-function numIn(name){const el=$('#frm [name="'+name+'"]');if(!el)return 0;const v=el.classList.contains('money')?parseMoney(el.value):+String(el.value).replace(',','.');return isNaN(v)?0:v}
+function numIn(name){const el=$('#frm [name="'+name+'"]');if(!el)return 0;const v=el.classList.contains('money')?parseMoney(el.value):el.classList.contains('dec')?parseDec(el.value):+String(el.value).replace(',','.');return isNaN(v)?0:v}
 function maskMoney(el){
   const raw=el.value,pos=el.selectionStart??raw.length;
   const digitsBefore=raw.slice(0,pos).replace(/[^\d,]/g,'').length;
@@ -919,7 +924,7 @@ function maskMoney(el){
   el.value=out;let n=0,p=0;while(p<out.length&&n<digitsBefore){if(/[\d,]/.test(out[p]))n++;p++}
   try{el.setSelectionRange(p,p)}catch{}
 }
-function unmaskMoney(form){form.querySelectorAll('input.money').forEach(el=>{const v=parseMoney(el.value);el.value=isNaN(v)?'':String(v)})}
+function unmaskMoney(form){form.querySelectorAll('input.money').forEach(el=>{const v=parseMoney(el.value);el.value=isNaN(v)?'':String(v)});form.querySelectorAll('input.dec').forEach(el=>{const v=parseDec(el.value);el.value=isNaN(v)?'':String(v)})}
 const SEL=(id,label,opts,v)=>`<label class="field">${label}<select id="f_${id}" name="${id}">${opts.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
 function openEdit(type,id,cashMode){
   const a=id?S.assets.find(x=>x.id===id):{type:type||'crypto'};
@@ -927,8 +932,8 @@ function openEdit(type,id,cashMode){
   const sel=`<label class="field">Nhóm<select id="f_type" name="type" ${id?'disabled':''}>${ORDER.map(k=>`<option value="${k}" ${k===t?'selected':''}>${TYPES[k].label}</option>`).join('')}</select></label>`;
   let body='';
   if(t==='crypto')body=`<div class="g2">${F('symbol','Mã coin (VD: BTC)','text',a.symbol,'required autocapitalize="characters"')}${F('name','Tên (tuỳ chọn)','text',a.name)}</div>
-    <div class="g2">${F('quantity','Khối lượng','number',a.quantity,'required')}${F('avg_cost','Giá vốn TB (USDT)','number',a.avg_cost)}</div>
-    ${F('manual_price','Giá nhập tay (USDT) – để trống để lấy giá thị trường','number',a.manual_price)}`;
+    <div class="g2">${F('quantity','Khối lượng','decimal',a.quantity,'required placeholder="VD: 0,01996337"')}${F('avg_cost','Giá vốn TB (USDT)','decimal',a.avg_cost)}</div>
+    ${F('manual_price','Giá nhập tay (USDT) – để trống để lấy giá thị trường','decimal',a.manual_price)}`;
   else if(t==='stock')body=`${id?'':`<div class="seg" role="radiogroup" aria-label="Loại"><label><input type="radio" name="_k" value="0" ${cash?'':'checked'}><span>Cổ phiếu</span></label><label><input type="radio" name="_k" value="1" ${cash?'checked':''}><span>Tiền sẵn</span></label></div>`}
     ${cash?`${F('name','Tên','text',a.name||'Tiền sẵn trong tài khoản','required')}${F('amount','Số tiền (VND)','money',a.amount,'required')}`:
     `<div class="g2">${F('symbol','Mã cổ phiếu (VD: HSG)','text',a.symbol,'required autocapitalize="characters"')}${F('name','Tên (tuỳ chọn)','text',a.name)}</div>
@@ -941,11 +946,11 @@ function openEdit(type,id,cashMode){
     ${F('logo_url','Link logo (tuỳ chọn, ảnh https)','url',a.logo_url,'placeholder="https://…/logo.png"')}`;
   else if(t==='savings')body=`<div class="g2">${F('name','Tên quỹ','text',a.name||'Tiết kiệm cho con','required')}${F('counterparty','Ngân hàng','text',a.counterparty)}</div>
     <div class="g2">${F('amount','Số dư hiện tại (VND)','money',a.amount,'required')}${F('initial_amount','Số tiền gửi ban đầu','money',a.initial_amount)}</div>
-    <div class="g2">${F('monthly_amount','Góp định kỳ mỗi tháng','money',a.monthly_amount)}${F('interest_rate','Lãi suất (%/năm)','number',a.interest_rate)}</div>
+    <div class="g2">${F('monthly_amount','Góp định kỳ mỗi tháng','money',a.monthly_amount)}${F('interest_rate','Lãi suất (%/năm)','decimal',a.interest_rate,'placeholder="VD: 6 hoặc 5,5"')}</div>
     <div class="g2">${F('term_months','Kỳ hạn (tháng)','number',a.term_months)}${F('start_date','Ngày mở','date',a.start_date)}</div>
     ${F('last_contrib','Ngày góp gần nhất','date',a.last_contrib)}`;
   else body=`<div class="g2">${F('name',t==='debt'?'Chủ nợ':t==='loan'?'Người vay':'Tên người nợ','text',a.name,'required')}${SEL('status','Trạng thái',STATUS[t],a.status||STATUS[t][0])}</div>
-    <div class="g2">${F('amount','Số tiền (VND)','money',a.amount,'required')}${F('interest_rate','Lãi suất (%/năm, nếu có)','number',a.interest_rate)}</div>
+    <div class="g2">${F('amount','Số tiền (VND)','money',a.amount,'required')}${F('interest_rate','Lãi suất (%/năm, nếu có)','decimal',a.interest_rate,'placeholder="VD: 9,5"')}</div>
     <div class="g2">${F('start_date','Từ ngày','date',a.start_date)}${F('due_date','Hẹn trả','date',a.due_date)}</div>`;
   $('#frm').innerHTML=`<h3>${id?'Sửa':'Thêm'} ${TYPES[t].one}</h3>${sel}${body}
     ${t==='bank'?'':`<label class="field">Ghi chú<textarea name="note" rows="2">${esc(a.note||'')}</textarea></label>`}
@@ -962,7 +967,7 @@ async function submitEdit(e){
   if(f.dataset.mode==='cash')return submitCash();
   unmaskMoney(f);
   const id=f.dataset.id,type=f.dataset.type,cash=f.dataset.cash==='1';
-  const fd=new FormData(f);f.querySelectorAll('input.money').forEach(maskMoney);const old=id?S.assets.find(x=>x.id===id):null;
+  const fd=new FormData(f);f.querySelectorAll('input.money').forEach(maskMoney);f.querySelectorAll('input.dec').forEach(el=>{const v=parseDec(el.value);if(!isNaN(v))el.value=fmtDec(v)});const old=id?S.assets.find(x=>x.id===id):null;
   const a={...(old||{}),type};
   for(const [k,v] of fd.entries()){if(k==='type'||k==='_k')continue;a[k]=v===''?null:v}
   for(const k of ['quantity','avg_cost','amount','manual_price','interest_rate','initial_amount','monthly_amount','term_months','quick_amount'])if(k in a&&a[k]!=null)a[k]=+String(a[k]).replace(',','.');
@@ -1032,8 +1037,8 @@ function openTrade(ch){
   $('#frm').innerHTML=`<h3>Ghi giao dịch</h3>
     <div class="g2">${SEL('channel','Kênh',['Chứng khoán','Crypto'],ch==='crypto'?'Crypto':'Chứng khoán')}<label class="field">Loại<div class="seg"><label><input type="radio" name="side" value="buy" checked><span>Mua</span></label><label><input type="radio" name="side" value="sell"><span>Bán</span></label></div></label></div>
     <div class="g2">${F('day','Ngày','date',today(),'required')}<label class="field">Mã<input id="f_symbol" name="symbol" list="symList" required autocapitalize="characters"><datalist id="symList">${syms.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label></div>
-    <div class="g2">${F('quantity','Số lượng',ch==='crypto'?'number':'money','','required')}${F('price',ch==='crypto'?'Giá khớp (USDT)':'Giá khớp (VND)',ch==='crypto'?'number':'money','','required')}</div>
-    ${F('fee',ch==='crypto'?'Phí (USDT)':'Phí + thuế (VND)',ch==='crypto'?'number':'money','0')}
+    <div class="g2">${F('quantity','Số lượng',ch==='crypto'?'decimal':'money','','required')}${F('price',ch==='crypto'?'Giá khớp (USDT)':'Giá khớp (VND)',ch==='crypto'?'decimal':'money','','required')}</div>
+    ${F('fee',ch==='crypto'?'Phí (USDT)':'Phí + thuế (VND)',ch==='crypto'?'decimal':'money','0')}
     <label class="check"><input type="checkbox" name="apply" checked> Cập nhật danh mục và tiền sẵn</label>
     <p class="hint" id="tradeCalc"></p><p class="hint" id="frmErr"></p>
     <div class="row"><span class="sp"></span><button class="btn" type="button" id="btnCancel">Huỷ</button><button class="btn dark" type="submit">Lưu giao dịch</button></div>`;

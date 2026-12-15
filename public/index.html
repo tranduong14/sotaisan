@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sổ tài sản</title>
-<meta name="claude:search" content="Ứng dụng quản lý tài chính cá nhân: theo dõi crypto, chứng khoán, tiền trong ngân hàng, tiền người khác nợ, khoản cho vay và quỹ tiết kiệm cho con, ghi nhật ký giao dịch mua bán, tính tổng tài sản thực và lưu lịch sử tăng giảm theo ngày. Giao diện dashboard kiểu fintech tối giản, nền navy, điểm nhấn vàng, có sidebar và thanh điều hướng dưới trên điện thoại. Giống một personal finance tracker hay net worth dashboard.">
+<meta name="claude:search" content="Ứng dụng quản lý tài chính cá nhân: theo dõi crypto, chứng khoán, tiền trong ngân hàng, tiền người khác nợ, khoản cho vay và quỹ tiết kiệm cho con, ghi nhật ký giao dịch mua bán, tính tổng tài sản thực và lưu lịch sử tăng giảm theo ngày. Giao diện dashboard kiểu fintech tối giản, nền đen kiểu công nghệ, điểm nhấn xanh ngọc, có sidebar và thanh điều hướng dưới trên điện thoại. Giống một personal finance tracker hay net worth dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#F8FAFC,#0F172A);--card:light-dark(#FFFFFF,#192134);--muted:light-dark(#F1F5F9,#222735);--line:light-dark(#E2E8F0,#334155);
---fg:light-dark(#0F172A,#F8FAFC);--mute:light-dark(#5B6577,#94A3B8);--pri:#F59E0B;--onpri:#0F172A;--ring:#F59E0B;
---up:light-dark(#047857,#34D399);--down:light-dark(#B91C1C,#F87171);--slate:light-dark(#94A3B8,#475569);
---r:12px;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;--ease:cubic-bezier(.16,1,.3,1);--sh:light-dark(0 1px 2px rgb(15 23 42/.06),0 1px 0 rgb(0 0 0/.2))}
+--bg:light-dark(#FAFAFA,#0E0E0E);--card:light-dark(#FFFFFF,#171717);--muted:light-dark(#F2F2F2,#202020);--line:light-dark(#E4E4E4,#2A2A2A);
+--fg:light-dark(#121212,#EDEDED);--mute:light-dark(#5E5E5E,#9B9B9B);--pri:#3ECF8E;--pri2:#5ADBA0;--onpri:#06120C;--ring:#3ECF8E;--amber:light-dark(#92400E,#FBBF24);
+--up:light-dark(#047857,#3ECF8E);--down:light-dark(#B91C1C,#F87171);--slate:light-dark(#A3A3A3,#3F3F3F);
+--r:12px;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;--ease:cubic-bezier(.16,1,.3,1);--sh:light-dark(0 1px 2px rgb(0 0 0/.05),0 1px 0 rgb(0 0 0/.4))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{line-height:1.1;margin:0;font-weight:700;letter-spacing:-.03em}
 body{background:
- radial-gradient(900px 480px at 8% -8%,light-dark(rgb(245 158 11/.10),rgb(245 158 11/.13)),transparent 70%),
- radial-gradient(800px 520px at 100% 0%,light-dark(rgb(56 189 248/.07),rgb(56 189 248/.08)),transparent 70%),
- linear-gradient(light-dark(rgb(15 23 42/.035),rgb(148 163 184/.045)) 1px,transparent 1px) 0 0/32px 32px,
- linear-gradient(90deg,light-dark(rgb(15 23 42/.035),rgb(148 163 184/.045)) 1px,transparent 1px) 0 0/32px 32px,
+ radial-gradient(900px 480px at 10% -10%,light-dark(rgb(62 207 142/.10),rgb(62 207 142/.12)),transparent 70%),
+ radial-gradient(700px 460px at 100% 0%,light-dark(rgb(0 0 0/.03),rgb(255 255 255/.035)),transparent 70%),
+ linear-gradient(light-dark(rgb(0 0 0/.035),rgb(255 255 255/.03)) 1px,transparent 1px) 0 0/32px 32px,
+ linear-gradient(90deg,light-dark(rgb(0 0 0/.035),rgb(255 255 255/.03)) 1px,transparent 1px) 0 0/32px 32px,
  var(--bg);background-attachment:fixed}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .rise{opacity:0;animation:rise .6s var(--ease) forwards;animation-delay:calc(var(--i,0)*55ms)}
@@ -36,7 +36,7 @@ button,a,[role=button]{cursor:pointer}
 svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600;font-size:15px;transition:background .2s,border-color .2s,transform .1s}
 .btn:hover{border-color:var(--mute)}.btn:active{transform:scale(.98)}
-.btn.dark{background:var(--pri);border-color:var(--pri);color:var(--onpri)}.btn.dark:hover{background:#FBBF24;border-color:#FBBF24}
+.btn.dark{background:var(--pri);border-color:var(--pri);color:var(--onpri);box-shadow:light-dark(none,0 0 0 1px rgb(62 207 142/.3),0 4px 20px rgb(62 207 142/.18))}.btn.dark:hover{background:var(--pri2);border-color:var(--pri2)}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:8px}
 .btn[disabled]{opacity:.55;cursor:not-allowed}
 pre,.scroll{overflow-x:auto}
@@ -51,12 +51,13 @@ pre,.scroll{overflow-x:auto}
 .shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
 .side{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);animation:slideIn .7s var(--ease) both;display:flex;flex-direction:column;padding:20px 14px;gap:6px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.03em;padding:4px 10px 18px}
-.brand .lg{width:34px;height:34px;border-radius:9px;background:var(--pri);color:var(--onpri);display:grid;place-items:center}
+.brand .lg{width:34px;height:34px;border-radius:9px;background:var(--pri);color:var(--onpri);display:grid;place-items:center;box-shadow:0 0 0 1px rgb(62 207 142/.4),0 0 18px rgb(62 207 142/.35)}
 .brand .lg svg{width:20px;height:20px}
 #tabs{display:flex;flex-direction:column;gap:2px}
 #tabs a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:500;transition:background .2s,color .2s}
 #tabs a:hover{background:var(--muted);color:var(--fg)}
-#tabs a[aria-current=page]{background:var(--muted);color:var(--fg);box-shadow:inset 3px 0 0 var(--pri)}
+#tabs a[aria-current=page]{background:var(--muted);color:var(--fg)}
+#tabs a[aria-current=page] svg{color:var(--pri)}
 .side .foot{margin-top:auto;display:grid;gap:10px;padding:10px 4px 0;border-top:1px solid var(--line)}
 .chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--slate)}
@@ -95,7 +96,12 @@ pre,.scroll{overflow-x:auto}
 #banner .wrap{padding:10px 14px}
 #banner:empty{display:none}
 #auth{display:none;padding:40px 0}
-#auth form{max-width:400px;display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+#auth form{max-width:400px;width:100%;display:grid;gap:14px;background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--line);border-radius:16px;padding:32px 28px;box-shadow:0 0 0 1px light-dark(transparent,rgb(255 255 255/.02)),0 24px 60px light-dark(rgb(0 0 0/.08),rgb(0 0 0/.6));animation:scaleIn .6s var(--ease) both}
+#auth .brand{padding:0 0 6px}
+body.authmode .side,body.authmode .top,body.authmode .bnav,body.authmode #banner{display:none!important}
+body.authmode .shell{grid-template-columns:1fr}
+body.authmode .mainc{max-width:none;padding:0}
+body.authmode #auth{display:grid!important;place-items:center;min-height:100vh;min-height:100dvh;padding:24px}
 .field{display:grid;gap:6px;font-size:14px;font-weight:500}
 .field input,.field select,.field textarea{min-height:44px;padding:9px 12px;border:1px solid var(--line);background:var(--bg);font-size:16px;border-radius:10px;font-weight:400;transition:border-color .2s}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--pri);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 25%,transparent)}
@@ -103,6 +109,7 @@ pre,.scroll{overflow-x:auto}
 <div id="banner" role="status"></div>
 <section id="auth">
   <form id="authForm">
+    <div class="brand"><span class="lg"><svg class="i" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>Sổ tài sản</div>
     <h1 style="font-size:28px">Đăng nhập</h1>
     <p class="mute" style="margin:0">Sổ tài sản riêng. Chỉ tài khoản chủ sở hữu được phép đăng nhập.</p>
     <label class="field">Email<input id="authEmail" type="email" required autocomplete="email"></label>
@@ -117,7 +124,7 @@ pre,.scroll{overflow-x:auto}
 .card{background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh),inset 0 1px 0 light-dark(rgb(255 255 255/.8),rgb(255 255 255/.04))}
 #hero{animation:scaleIn .7s var(--ease) both;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:16px;margin-bottom:24px}
 .hl{padding:22px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden}
-.hl::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--pri)}
+
 .lbl{font-size:13px;color:var(--mute);font-weight:300}
 .big{font-size:clamp(30px,4vw,44px);font-weight:600;line-height:1.05;letter-spacing:-.04em;margin-top:6px}
 .big mark{background:none;color:inherit}
@@ -186,7 +193,7 @@ td.act{white-space:nowrap;width:1%}
 .logs li{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
 .logs li:last-child{border:0}
 .badge{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--muted);color:var(--mute)}
-.badge.warn{background:color-mix(in srgb,var(--pri) 20%,transparent);color:light-dark(#92400E,#FCD34D)}
+.badge.warn{background:color-mix(in srgb,#F59E0B 18%,transparent);color:var(--amber)}
 .badge.ok{background:color-mix(in srgb,var(--up) 16%,transparent);color:var(--up)}
 .badge.bad{background:color-mix(in srgb,var(--down) 16%,transparent);color:var(--down)}
 h3.sec{font-size:17px;margin:28px 0 12px}
@@ -207,7 +214,7 @@ h3.sec{font-size:17px;margin:28px 0 12px}
  .bnav a:focus-visible,.bnav button:focus-visible{outline:2px solid var(--ring)}
 }
 dialog{border:1px solid var(--line);padding:0;max-width:560px;width:calc(100% - 24px);background:var(--card);color:var(--fg);border-radius:16px;box-shadow:0 20px 50px rgb(0 0 0/.35)}
-dialog::backdrop{background:rgb(2 6 23/.6)}
+dialog::backdrop{background:rgb(0 0 0/.7);backdrop-filter:blur(2px)}
 dialog form{padding:24px;display:grid;gap:14px}
 dialog h3{font-size:22px}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
@@ -448,8 +455,8 @@ function renderHero(){
   $('#netWorth').textContent=vnd(t.net);
   $('#liquid').textContent=vnd(t.liquid);
   const y=snapBefore(1),r=S.range?snapBefore(S.range):S.snaps[0];
-  const dd=(el,base)=>{const e=$(el);if(!base){e.textContent='Chưa có dữ liệu';e.className='num mute';return}
-    const v=t.net-base.total;e.textContent=sgn(v)+' ('+pct(base.total?v/Math.abs(base.total)*100:0)+')';e.className='num '+cls(v)};
+  const dd=(el,base)=>{const e=$(el);if(!base){e.textContent='Chưa có dữ liệu';e.className='mute';e.style.fontWeight='400';return}
+    e.style.fontWeight='';const v=t.net-base.total;e.textContent=sgn(v)+' ('+pct(base.total?v/Math.abs(base.total)*100:0)+')';e.className='num '+cls(v)};
   
   dd('#d1',y);dd('#dR',r);
   $('#dRangeLbl').textContent=S.range?'So với '+RANGES.find(x=>x[0]===S.range)[1]+' trước':'Từ '+(S.snaps[0]?dFmt(S.snaps[0].day):'đầu');
@@ -457,7 +464,7 @@ function renderHero(){
   const max=Math.max(...keys.map(k=>t[k]),1);
   $('#mix').innerHTML=keys.map(k=>
     `<div class="mixrow"><span>${TYPES[k].label}</span><span class="bar"><i class="${k==='debt'?'neg':LIQUID.includes(k)?'':'nl'}" style="width:${(t[k]/max*100).toFixed(1)}%"></i></span><span class="num">${k==='debt'&&t[k]?'−':''}${short(t[k])}</span></div>`).join('')+
-    `<p class="hint" style="margin:6px 0 0">Vàng: tiền đang chủ động. Xám: tiền nằm ở người khác hoặc đã khoá cho con.</p>`;
+    `<p class="hint" style="margin:6px 0 0">Xanh: tiền đang chủ động. Xám: tiền nằm ở người khác hoặc đã khoá cho con.</p>`;
   $('#ranges').innerHTML=RANGES.map(([d,l])=>`<button type="button" data-r="${d}" aria-pressed="${S.range===d}">${l}</button>`).join('');
   drawChart();
 }
@@ -872,7 +879,7 @@ async function boot(){
   if(S.mode==='local')alertBanner('Chưa cấu hình Supabase — dữ liệu đang lưu trong trình duyệt này. Thêm biến SUPABASE_URL và SUPABASE_ANON_KEY trên Vercel để đồng bộ.');
   if(S.mode==='cloud'){
     const {data}=await S.sb.auth.getSession();
-    if(!data.session){$('#app').style.display='none';$('#auth').style.display='block';setLive(false,'Chưa đăng nhập');return}
+    if(!data.session){$('#app').style.display='none';document.body.classList.add('authmode');setLive(false,'Chưa đăng nhập');setTimeout(()=>$('#authEmail').focus(),50);return}
     S.user=data.session.user}
   try{await DB.load()}catch(ex){alertBanner('Không tải được dữ liệu: '+(ex.message||ex)+'. Đã chạy file supabase/schema.sql chưa?')}
   if(S.mode!=='demo'&&!S.assets.length)alertBanner('Chưa có dữ liệu. Vào Cài đặt → Nhập, chọn file data/tai-chinh-2026.json để đưa toàn bộ số liệu từ sheet vào.');

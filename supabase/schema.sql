@@ -118,3 +118,8 @@ alter table public.trades alter column symbol drop not null;
 alter table public.trades alter column quantity drop not null;
 alter table public.trades alter column price drop not null;
 alter table public.trades add column if not exists account text;
+
+-- Nút cộng nhanh cho tài khoản ngân hàng (VD: nhận lãi hằng tháng) và logo tuỳ chọn
+alter table public.assets add column if not exists quick_amount numeric;
+alter table public.assets add column if not exists quick_label text;
+alter table public.assets add column if not exists logo_url text;

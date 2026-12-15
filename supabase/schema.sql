@@ -110,3 +110,11 @@ revoke all on function private.only_owner_signup() from public, anon, authentica
 drop trigger if exists only_owner_signup on auth.users;
 create trigger only_owner_signup before insert on auth.users
   for each row execute function private.only_owner_signup();
+
+-- Nạp/rút tiền (tiền sẵn chứng khoán) lưu chung bảng trades
+alter table public.trades drop constraint if exists trades_side_check;
+alter table public.trades add constraint trades_side_check check (side in ('buy','sell','deposit','withdraw'));
+alter table public.trades alter column symbol drop not null;
+alter table public.trades alter column quantity drop not null;
+alter table public.trades alter column price drop not null;
+alter table public.trades add column if not exists account text;

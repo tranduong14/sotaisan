@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sổ tài sản</title>
 <meta name="claude:search" content="Ứng dụng quản lý tài chính cá nhân: theo dõi crypto, chứng khoán, tiền trong ngân hàng, tiền người khác nợ, khoản cho vay và quỹ tiết kiệm cho con, ghi nhật ký giao dịch mua bán, tính tổng tài sản thực và lưu lịch sử tăng giảm theo ngày. Giao diện dashboard kiểu fintech tối giản, nền đen kiểu công nghệ, điểm nhấn xanh ngọc, có sidebar và thanh điều hướng dưới trên điện thoại. Giống một personal finance tracker hay net worth dashboard.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%233ECF8E%22/%3E%3Cg%20transform%3D%22translate%2814%2014%29%20scale%281.5%29%22%20fill%3D%22none%22%20stroke%3D%22%2306120C%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%207V4a1%201%200%200%200-1-1H5a2%202%200%200%200%200%204h15a1%201%200%200%201%201%201v4h-3a2%202%200%200%200%200%204h3a1%201%200%200%200%201-1v-2a1%201%200%200%200-1-1%22/%3E%3Cpath%20d%3D%22M3%205v14a2%202%200%200%200%202%202h15a1%201%200%200%200%201-1v-4%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0E0E0E" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-title" content="Sổ tài sản">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -165,8 +172,8 @@ body.authmode #auth{display:grid!important;place-items:center;min-height:100vh;m
 <style>
 .vhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .vhead h2{font-size:clamp(26px,3vw,34px);margin-right:auto;font-weight:700}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:20px}
-@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpis>div{padding:12px}.kpis b{font-size:17px}.vhead .btn{flex:1;justify-content:center}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:12px}
+@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpis>div{padding:12px}.kpis b{font-size:15px}.vhead .btn{flex:1;justify-content:center}}
 .kpis>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}
 .kpis b{display:block;font-size:21px;line-height:1.25;font-weight:600;margin:4px 0 2px}
 .tbl{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:4px 16px;box-shadow:var(--sh)}
@@ -181,7 +188,11 @@ td.act{white-space:nowrap;width:1%}
 .flash{animation:fl .9s}
 @keyframes fl{from{background:color-mix(in srgb,var(--pri) 35%,transparent)}}
 .empty{padding:32px;color:var(--mute);text-align:center;background:var(--card);border:1px dashed var(--line);border-radius:var(--r)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cards.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.cards.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cards button{padding:12px}.cards b{font-size:15px}}
+.cards b,.kpis b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cards button{all:unset;box-sizing:border-box;cursor:pointer;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:grid;gap:4px;box-shadow:var(--sh);transition:border-color .2s,transform .15s}
 .cards button:hover{border-color:var(--mute)}.cards button:active{transform:scale(.99)}
 .cards button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
@@ -233,6 +244,13 @@ dialog h3{font-size:22px}
 .more a:hover,.more button:hover,.more [aria-current=page]{background:var(--muted)}
 .more a:focus-visible,.more button:focus-visible{outline:2px solid var(--ring)}
 @media(max-width:760px){.plan{grid-template-columns:1fr}}
+</style>
+<style>
+@media(max-width:760px){
+ #view .cards b,#view .kpis b{font-size:15px;letter-spacing:-.04em}
+ #view .vhead h2{flex:1 0 100%}
+ #view .vhead .btn{flex:1;justify-content:center;white-space:nowrap;padding:0 10px}
+}
 </style>
 <nav class="bnav" id="bnav" aria-label="Điều hướng chính"></nav>
 <dialog id="dlg"><form id="frm" novalidate></form></dialog>
@@ -550,7 +568,7 @@ function viewOverview(){
     ${kpi('Lãi/lỗ đang giữ',esc(sgn(val-cost)),cost?esc(pct((val-cost)/cost*100)):'',cls(val-cost))}
     ${kpi('Lãi/lỗ đã chốt '+new Date().getFullYear(),esc(sgn(realized())),'',cls(realized()))}
   </div>
-  <div class="cards">${cards}</div>`;
+  <div class="cards ${t.debt?'n4':''}">${cards}</div>`;
 }
 
 function rowBtn(a){return `<td class="act"><button class="btn sm" type="button" data-edit="${a.id}">Sửa</button></td>`}

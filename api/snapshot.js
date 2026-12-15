@@ -41,7 +41,7 @@ module.exports = async (req, res) => {
     receivable: Math.round(t.receivable),
     savings: Math.round(t.savings),
     liquid: Math.round(t.crypto + t.stock + t.bank),
-    total: Math.round(t.crypto + t.stock + t.bank + t.receivable + t.loan + t.savings - t.debt),
+    total: Math.round(t.crypto + t.stock + t.bank + t.receivable + t.loan - t.debt), // quỹ cho con chỉ theo dõi
     usd_vnd: prices.usdVnd,
   }));
   if (rows.length) {

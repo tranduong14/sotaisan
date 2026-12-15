@@ -1,0 +1,52 @@
+// Tác vụ định kỳ (Vercel Cron): chốt tài sản ròng mỗi ngày cho mọi người dùng.
+const { createClient } = require('@supabase/supabase-js');
+const { getAll, valueOf } = require('../lib/prices');
+
+function vnDay() {
+  // Ngày theo giờ Việt Nam (UTC+7)
+  return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+module.exports = async (req, res) => {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+    return res.status(401).json({ error: 'unauthorized' });
+  }
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return res.status(500).json({ error: 'Thiếu SUPABASE_URL hoặc SUPABASE_SERVICE_ROLE_KEY' });
+
+  const sb = createClient(url, key, { auth: { persistSession: false } });
+  const { data: assets, error } = await sb.from('assets').select('*').eq('archived', false);
+  if (error) return res.status(500).json({ error: error.message });
+
+  const crypto = assets.filter((a) => a.type === 'crypto').map((a) => a.symbol);
+  const stock = assets.filter((a) => a.type === 'stock' && a.symbol).map((a) => a.symbol);
+  const prices = await getAll(crypto, stock);
+
+  const byUser = {};
+  for (const a of assets) {
+    const t = (byUser[a.user_id] ||= { crypto: 0, stock: 0, bank: 0, receivable: 0, loan: 0, savings: 0, debt: 0 });
+    t[a.type] += valueOf(a, prices);
+  }
+  const day = vnDay();
+  const rows = Object.entries(byUser).map(([user_id, t]) => ({
+    user_id,
+    day,
+    crypto: Math.round(t.crypto),
+    stock: Math.round(t.stock),
+    bank: Math.round(t.bank),
+    debt: Math.round(t.debt),
+    loan: Math.round(t.loan),
+    receivable: Math.round(t.receivable),
+    savings: Math.round(t.savings),
+    liquid: Math.round(t.crypto + t.stock + t.bank),
+    total: Math.round(t.crypto + t.stock + t.bank + t.receivable + t.loan + t.savings - t.debt),
+    usd_vnd: prices.usdVnd,
+  }));
+  if (rows.length) {
+    const { error: e2 } = await sb.from('snapshots').upsert(rows, { onConflict: 'user_id,day' });
+    if (e2) return res.status(500).json({ error: e2.message });
+  }
+  res.status(200).json({ ok: true, day, users: rows.length });
+};

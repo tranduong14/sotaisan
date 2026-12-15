@@ -1,0 +1,96 @@
+-- Sổ tài sản: chạy toàn bộ file này trong Supabase > SQL Editor.
+
+create table if not exists public.assets (
+  id            uuid primary key default gen_random_uuid(),
+  user_id       uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  type          text not null check (type in ('crypto','stock','bank','receivable','loan','savings','debt')),
+  name          text not null,       -- tên tài khoản / tên người nợ / người vay
+  symbol        text,                 -- BTC, ETH… / FPT, HPG…
+  quantity      numeric default 0,    -- số coin / số cổ phiếu
+  avg_cost      numeric default 0,    -- crypto: USD/coin; chứng khoán: VND/cp
+  manual_price  numeric,              -- giá nhập tay (nếu không muốn lấy giá thị trường)
+  amount        numeric default 0,    -- ngân hàng: số dư; tiền sẵn CK (symbol trống); nợ / cho vay / quỹ: số tiền
+  status        text,                 -- Chưa trả | Đang vay | Đã trả …
+  initial_amount numeric,             -- quỹ tiết kiệm: tiền gửi ban đầu
+  monthly_amount numeric,             -- quỹ tiết kiệm: góp mỗi tháng
+  term_months   int,                  -- quỹ tiết kiệm: kỳ hạn
+  last_contrib  date,                 -- quỹ tiết kiệm: lần góp gần nhất
+  currency      text default 'VND',
+  interest_rate numeric,              -- %/năm
+  counterparty  text,                 -- ngân hàng giữ quỹ, chủ nợ…
+  start_date    date,
+  due_date      date,
+  note          text,
+  archived      boolean not null default false,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+create index if not exists assets_user_idx on public.assets(user_id);
+
+create table if not exists public.snapshots (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  day        date not null,
+  total      numeric not null,   -- tài sản ròng
+  crypto     numeric default 0,
+  stock      numeric default 0,
+  bank       numeric default 0,
+  debt       numeric default 0,
+  loan       numeric default 0,
+  receivable numeric default 0,  -- người khác nợ bạn
+  savings    numeric default 0,  -- quỹ tiết kiệm cho con
+  liquid     numeric default 0,  -- dòng tiền đang chủ động (crypto + CK + ngân hàng)
+  usd_vnd    numeric,
+  created_at timestamptz not null default now(),
+  unique (user_id, day)
+);
+
+create table if not exists public.logs (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  asset_id   uuid,
+  action     text not null,      -- create | update | delete
+  title      text,
+  delta      numeric,            -- thay đổi giá trị (VND) do thao tác này
+  created_at timestamptz not null default now()
+);
+create index if not exists logs_user_idx on public.logs(user_id, created_at desc);
+
+create table if not exists public.trades (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  day        date not null,
+  channel    text not null check (channel in ('crypto','stock')),
+  side       text not null check (side in ('buy','sell')),
+  symbol     text not null,
+  quantity   numeric not null,
+  price      numeric not null,     -- crypto: USDT; chứng khoán: VND
+  fee        numeric default 0,
+  total      numeric,
+  pnl        numeric,              -- lãi/lỗ đã chốt khi bán
+  note       text,
+  created_at timestamptz not null default now()
+);
+create index if not exists trades_user_idx on public.trades(user_id, day desc);
+
+-- Bảo mật theo dòng: mỗi người chỉ thấy dữ liệu của mình
+alter table public.assets    enable row level security;
+alter table public.snapshots enable row level security;
+alter table public.logs      enable row level security;
+alter table public.trades    enable row level security;
+
+drop policy if exists "own assets" on public.assets;
+create policy "own assets" on public.assets
+  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+drop policy if exists "own snapshots" on public.snapshots;
+create policy "own snapshots" on public.snapshots
+  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+drop policy if exists "own logs" on public.logs;
+create policy "own logs" on public.logs
+  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+drop policy if exists "own trades" on public.trades;
+create policy "own trades" on public.trades
+  for all using (user_id = auth.uid()) with check (user_id = auth.uid());

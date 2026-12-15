@@ -1,0 +1,10 @@
+{
+  "name": "so-tai-san",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Quản lý tài chính cá nhân: crypto, chứng khoán, ngân hàng, nợ, cho vay",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.4"
+  }
+}

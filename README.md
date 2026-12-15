@@ -23,7 +23,7 @@ vercel.json           lịch cron, region Singapore
 
 ### 1. Supabase
 1. Tạo project tại https://supabase.com (chọn region Singapore).
-2. Vào **SQL Editor** → dán toàn bộ `supabase/schema.sql` → Run.
+2. Vào **SQL Editor** → dán toàn bộ `supabase/schema.sql` → Run, rồi chạy tiếp `supabase/cashflows.sql` (sổ thu chi).
 3. Vào **Project Settings → API**, chép: `Project URL`, `anon public key`, `service_role key`.
 4. (Tuỳ chọn) **Authentication → Providers → Email**: tắt "Confirm email" nếu chỉ mình bạn dùng, để đăng ký xong vào được ngay.
 

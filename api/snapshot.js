@@ -46,6 +46,7 @@ module.exports = async (req, res) => {
     stock_value: Math.round(t.stock_value),
     total: Math.round(t.crypto + t.stock + t.bank + t.receivable + t.loan - t.debt), // quỹ cho con chỉ theo dõi
     usd_vnd: prices.usdVnd,
+    taken_at: new Date().toISOString(),
   }));
   if (rows.length) {
     const { error: e2 } = await sb.from('snapshots').upsert(rows, { onConflict: 'user_id,day' });

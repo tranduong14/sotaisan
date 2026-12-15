@@ -123,3 +123,8 @@ alter table public.trades add column if not exists account text;
 alter table public.assets add column if not exists quick_amount numeric;
 alter table public.assets add column if not exists quick_label text;
 alter table public.assets add column if not exists logo_url text;
+
+-- Giờ chốt sổ + giá trị cổ phiếu (không gồm tiền sẵn)
+alter table public.snapshots add column if not exists taken_at timestamptz;
+alter table public.snapshots add column if not exists stock_value numeric;
+-- Sổ thu chi: xem supabase/cashflows.sql

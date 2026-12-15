@@ -1192,7 +1192,7 @@ function cfDefaultMonth(){const t=ym(today()),s=ym(cfStart());return t<s?s:t}
 function catColor(kind,name){const c=(CF_CATS[kind]||[]).find(x=>x[0]===name);if(c)return c[1];let h=0;for(const ch of String(name||''))h=(h*31+ch.charCodeAt(0))>>>0;return HPAL[h%HPAL.length]}
 const banks=()=>live().filter(a=>a.type==='bank');
 const accName=id=>{const a=S.assets.find(x=>x.id===id);return a?a.name:'(tài khoản đã xoá)'};
-function cfFiltered(m){const l=S.cashflows.filter(x=>ym(x.day)===m);return S.cfScope==='all'?l:l.filter(x=>(x.scope||'personal')===S.cfScope)}
+function cfFiltered(m){const l=S.cashflows.filter(x=>ym(x.day)===m);return l}
 const cfSum=(l,k)=>l.filter(x=>x.kind===k).reduce((s,x)=>s+(+x.amount||0),0);
 
 function viewCashflow(){
@@ -1217,14 +1217,13 @@ function viewCashflow(){
     return `<div class="cfday"><div class="cfdh"><b>${esc(dParse(d).toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit'}))}</b><span class="num">${di?`<span class="up">+${esc(vnd(di))}</span> `:''}${de?`<span class="down">−${esc(vnd(de))}</span>`:''}</span></div>
       ${l.map(x=>{const c=x.kind==='transfer'?'var(--slate)':catColor(x.kind,x.category);
         return `<button type="button" class="cfrow" data-cfedit="${x.id}"><span class="cfic" style="background:${c}">${icon(x.kind==='transfer'?'trades':x.kind==='income'?'stock':'cashflow')}</span>
-          <span class="cfmid"><b>${esc(x.kind==='transfer'?'Chuyển khoản':(x.category||'Khác'))}</b><small>${esc(x.kind==='transfer'?accName(x.account_id)+' → '+accName(x.to_account_id):accName(x.account_id))}${x.note?' · '+esc(x.note):''}${x.scope==='business'?' · <em>Kinh doanh</em>':''}</small></span>
+          <span class="cfmid"><b>${esc(x.kind==='transfer'?'Chuyển khoản':(x.category||'Khác'))}</b><small>${esc(x.kind==='transfer'?accName(x.account_id)+' → '+accName(x.to_account_id):accName(x.account_id))}${x.note?' · '+esc(x.note):''}</small></span>
           <span class="num cfamt ${x.kind==='income'?'up':x.kind==='expense'?'down':'mute'}">${x.kind==='income'?'+':x.kind==='expense'?'−':''}${esc(vnd(+x.amount))}</span></button>`}).join('')}</div>`}).join('');
   const bal=banks().map(a=>`<div class="cfacc">${bankBadge(a)}<span><small>${esc(a.name)}</small><b class="num">${esc(vnd(+a.amount||0))}</b></span></div>`).join('');
   const before=m<ym(start);
   return `<div class="vhead cfhead"><h2>Thu chi</h2>
     <div class="mnav"><button class="iconbtn" type="button" data-cfmonth="-1" aria-label="Tháng trước" ${canPrev?'':'disabled'}>‹</button><b>${esc(monthName(m))}</b><button class="iconbtn" type="button" data-cfmonth="1" aria-label="Tháng sau">›</button></div>
     <button class="btn" type="button" id="btnReconcile">${icon('check')}Đối soát số dư</button><button class="btn dark hide-m" type="button" data-cf="expense">${icon('plus')}Ghi thu/chi</button></div>
-  <div class="chips" role="group" aria-label="Phạm vi">${[['all','Tất cả'],['personal','Cá nhân'],['business','Kinh doanh']].map(([k,l])=>`<button type="button" data-cfscope="${k}" aria-pressed="${S.cfScope===k}">${l}</button>`).join('')}</div>
   ${ym(today())<ym(start)&&m===ym(start)?`<div class="note">Sổ thu chi bắt đầu từ <b>${esc(dFmt(start))}</b>. Trước ngày đó, bấm <b>Đối soát số dư</b> để số dư các tài khoản khớp với số thật trong ngân hàng. Từ ${esc(dFmt(start))}, mỗi khoản thu/chi bạn ghi sẽ tự cộng/trừ vào đúng tài khoản.</div>`:''}
   <div class="kpis">${kp}</div>
   <div class="duo"><div class="card pc"><div class="dhead"><span class="ic">${icon('activity')}</span><span class="lbl">Chi theo ngày · ${esc(monthName(m))}</span></div><div class="cwrap"><svg class="schart" id="cfbars" role="img" aria-label="Biểu đồ cột chi tiêu theo ngày"></svg><div class="ctip" hidden></div></div></div>
@@ -1240,7 +1239,7 @@ function drawCfBars(){
   const m=S.cfMonth,dim=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),list=cfFiltered(m).filter(x=>x.kind==='expense');
   const per=Array.from({length:dim},(_,i)=>{const d=m+'-'+String(i+1).padStart(2,'0');return {d,v:list.filter(x=>x.day===d).reduce((s,x)=>s+(+x.amount||0),0)}});
   const mx=Math.max(1,...per.map(p=>p.v)),pt=22,pb=22,bw=(W-8)/dim;
-  let g='',lab='';for(let j=0;j<=2;j++){const v=mx*j/2,y=pt+(1-j/2)*(H-pt-pb);g+=`<line x1="4" x2="${W-4}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".1"/>`;if(j)lab+=`<text x="${W-6}" y="${y-6}" text-anchor="end" font-size="11" fill="currentColor" opacity=".8" paint-order="stroke" stroke="var(--card)" stroke-width="3">${esc(vnd(v))}</text>`}
+  let g='',lab='';for(let j=0;j<=2;j++){const v=mx*j/2,y=pt+(1-j/2)*(H-pt-pb);g+=`<line x1="4" x2="${W-4}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".1"/>`;if(j&&per.some(p=>p.v))lab+=`<text x="${W-6}" y="${y-6}" text-anchor="end" font-size="11" fill="currentColor" opacity=".8" paint-order="stroke" stroke="var(--card)" stroke-width="3">${esc(vnd(v))}</text>`}
   per.forEach((p,i)=>{const h=p.v/mx*(H-pt-pb),x=4+i*bw;g+=`<rect class="bar-d" data-i="${i}" x="${(x+bw*.18).toFixed(1)}" y="${(H-pb-h).toFixed(1)}" width="${Math.max(1,bw*.64).toFixed(1)}" height="${Math.max(p.v?2:0,h).toFixed(1)}" rx="2" fill="${p.d===today()?'var(--pri)':'#F87171'}" opacity="${p.v?.9:0}"/>`;
     if(i===0||(i+1)%5===0)g+=`<text x="${(x+bw/2).toFixed(1)}" y="${H-6}" font-size="11" fill="currentColor" opacity=".6" text-anchor="middle">${i+1}</text>`});
   svg.innerHTML=g+lab+`<rect class="hit" x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
@@ -1268,7 +1267,7 @@ function openCf(kind,id,keep){
       <input id="f_category" name="category" type="text" value="${esc(cat)}" placeholder="Hoặc gõ danh mục khác" list="cfcatlist" autocomplete="off"><datalist id="cfcatlist">${[...new Set(S.cashflows.filter(t=>t.kind===kind).map(t=>t.category).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>`:''}
     ${kind==='transfer'?`<div class="g2"><label class="field">Từ tài khoản<select name="account_id" id="f_account_id">${opts(acc)}</select></label><label class="field">Đến tài khoản<select name="to_account_id" id="f_to_account_id">${opts(k.to_account_id||(x?x.to_account_id:''),acc)}</select></label></div>`
       :`<label class="field">${kind==='income'?'Nhận vào tài khoản':'Chi từ tài khoản'}<select name="account_id" id="f_account_id">${opts(acc)}</select></label>`}
-    <div class="g2">${F('day','Ngày','date',day,`required min="${cfStart()}"`)}<label class="field">Phạm vi<div class="seg"><label><input type="radio" name="scope" value="personal" ${scope!=='business'?'checked':''}><span>Cá nhân</span></label><label><input type="radio" name="scope" value="business" ${scope==='business'?'checked':''}><span>Kinh doanh</span></label></div></label></div>
+    ${F('day','Ngày','date',day,`required min="${cfStart()}"`)}
     ${F('note','Ghi chú (tuỳ chọn)','text',k.note??(x?x.note:''),'placeholder="VD: đổ xăng, học phí tháng 1…"')}
     <p class="hint" id="tradeCalc"></p><p class="hint" id="frmErr"></p>
     <div class="row">${x?`<button class="btn danger" type="button" id="btnCfDel">Xoá</button>`:''}<span class="sp"></span><button class="btn" type="button" id="btnCancel">Huỷ</button><button class="btn dark" type="submit">${x?'Lưu':'Ghi'}</button></div>`;
@@ -1316,7 +1315,7 @@ async function submitCf(){
   if(!day||day<cfStart()){err.textContent='Sổ thu chi bắt đầu từ '+dFmt(cfStart())+'. Chọn ngày từ đó trở đi (đổi ngày bắt đầu trong Cài đặt nếu cần).';return}
   if(!fd.get('account_id')){err.textContent='Chưa có tài khoản ngân hàng. Thêm ở tab Ngân hàng trước.';return}
   if(kind==='transfer'&&(!fd.get('to_account_id')||fd.get('to_account_id')===fd.get('account_id'))){err.textContent='Chọn tài khoản nhận khác tài khoản chuyển.';return}
-  const t={day,kind,amount:amt,category:kind==='transfer'?null:(String(fd.get('category')||'').trim()||'Khác'),account_id:fd.get('account_id'),to_account_id:kind==='transfer'?fd.get('to_account_id'):null,scope:fd.get('scope')||'personal',note:String(fd.get('note')||'').trim()||null};
+  const t={day,kind,amount:amt,category:kind==='transfer'?null:(String(fd.get('category')||'').trim()||'Khác'),account_id:fd.get('account_id'),to_account_id:kind==='transfer'?fd.get('to_account_id'):null,scope:'personal',note:String(fd.get('note')||'').trim()||null};
   try{
     f.querySelector('button[type=submit]').disabled=true;
     const saved=await CFDB.save(t,old);

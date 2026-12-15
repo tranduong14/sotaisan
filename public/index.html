@@ -70,6 +70,11 @@ pre,.scroll{overflow-x:auto}
  .ymrow .ymtop{grid-column:1/-1;padding-left:0}
  .ymrow .ymtop::before{flex:1}.ymrow.off{display:none}
 }
+.ydot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:10px;vertical-align:1px}
+.ytot td{background:var(--muted);font-weight:600}
+@media (max-width:600px){td.ycat{display:none!important}}
+.dhead .lg{flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:760px){.dhead{flex-wrap:wrap}.dhead .lg{width:100%;justify-content:flex-start;margin:4px 0 0}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -459,8 +464,9 @@ Object.assign(IC,{
  calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
  cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
  pie:'<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>'});
+IC.yearly='<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx=".5"/><rect x="12" y="8" width="3" height="10" rx=".5"/><rect x="17" y="5" width="3" height="13" rx=".5"/>';
 IC.alert='<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>';
-const KICON=[[/^thu trong/i,'stock'],[/^chi trong/i,'cashflow'],[/còn lại/i,'wallet'],[/trung bình/i,'calendar'],[/chủ động/i,'activity'],[/đang giữ/i,'stock'],[/đã chốt/i,'check'],[/tỷ giá|lãi suất|lãi .*tháng|lãi tiết kiệm/i,'rate'],[/tiền sẵn/i,'cash'],[/hạn/i,'calendar'],[/số lệnh/i,'trades'],[/cho vay/i,'loan'],[/nợ|chưa trả/i,'receivable'],[/tài khoản/i,'bank'],[/coin/i,'crypto'],[/cổ phiếu/i,'stock']];
+const KICON=[[/^đầu năm/i,'calendar'],[/^thay đổi trong/i,'activity'],[/^tháng tăng/i,'stock'],[/^(hiện tại|cuối năm)$/i,'wallet'],[/^thu trong/i,'stock'],[/^chi trong/i,'cashflow'],[/còn lại/i,'wallet'],[/trung bình/i,'calendar'],[/chủ động/i,'activity'],[/đang giữ/i,'stock'],[/đã chốt/i,'check'],[/tỷ giá|lãi suất|lãi .*tháng|lãi tiết kiệm/i,'rate'],[/tiền sẵn/i,'cash'],[/hạn/i,'calendar'],[/số lệnh/i,'trades'],[/cho vay/i,'loan'],[/nợ|chưa trả/i,'receivable'],[/tài khoản/i,'bank'],[/coin/i,'crypto'],[/cổ phiếu/i,'stock']];
 const kicon=l=>{for(const [re,k] of KICON)if(re.test(l))return k;return 'wallet'};
 const icon=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
 const STATUS={receivable:['Chưa trả','Đã trả'],loan:['Đang vay','Đã trả'],debt:['Đang nợ','Đã trả']};
@@ -468,7 +474,7 @@ const ORDER=['crypto','stock','bank','receivable','loan','savings','debt'];
 const RANGES=[[30,'30 ngày'],[90,'90 ngày'],[180,'6 tháng'],[365,'1 năm'],[0,'Tất cả']];
 const LIQUID=['crypto','stock','bank'];
 
-const S={mode:'demo',sb:null,user:null,assets:[],snaps:[],logs:[],trades:[],cashflows:[],cfMonth:null,cfScope:'all',cfView:'month',cfYear:null,
+const S={mode:'demo',sb:null,user:null,assets:[],snaps:[],logs:[],trades:[],cashflows:[],cfMonth:null,yrYear:null,cfScope:'all',cfView:'month',cfYear:null,
   prices:{crypto:{},stock:{},usdVnd:null,at:null},
   set:{usdVnd:'',interval:15},tab:'overview',range:0,prev:{},histAll:false};
 
@@ -641,7 +647,7 @@ const NAV_GROUPS=[
   {id:'invest',label:'Đầu tư',ic:'stock',items:['crypto','stock','trades']},
   {id:'debt',label:'Cho vay & nợ',ic:'loan',items:['receivable','loan','debt']},
   {id:'goals',label:'Quỹ & mục tiêu',ic:'savings',items:['savings']},
-  {id:'report',label:'Báo cáo',ic:'history',items:['history']}];
+  {id:'report',label:'Báo cáo',ic:'history',items:['yearly','history']}];
 const navCollapsed=()=>{try{return JSON.parse(localStorage.getItem('sts.nav')||'{}')}catch{return {}}};
 function navHTML(tl,cur,more){
   const lab=Object.fromEntries(tl);const col=more?{}:navCollapsed();
@@ -654,7 +660,7 @@ function navHTML(tl,cur,more){
   return h}
 function tabList(){const t=[['overview','Tổng quan'],['cashflow','Thu chi'],['crypto','Crypto'],['stock','Chứng khoán'],['bank','Ngân hàng'],['receivable','Tiền nợ'],['loan','Cho vay'],['savings','Quỹ cho con']];
   if(S.assets.some(a=>a.type==='debt')||S.tab==='debt')t.push(['debt','Bạn đang nợ']);
-  t.push(['trades','Giao dịch'],['history','Lịch sử']);return t}
+  t.push(['trades','Giao dịch'],['yearly','Tổng hợp năm'],['history','Lịch sử']);return t}
 
 function snapsInRange(){
   const list=S.snaps.slice();const cur=curSnap();
@@ -804,10 +810,11 @@ function renderView(){
   $('#hero').style.display=(S.tab==='overview'||S.tab==='history')?'':'none';
   if(S.tab==='overview'||S.tab==='history')drawChart();
   const v=$('#view');
-  v.innerHTML=S.tab==='cashflow'?viewCashflow():S.tab==='overview'?viewOverview():S.tab==='history'?viewHistory():S.tab==='trades'?viewTrades():S.tab==='savings'?viewSavings():viewType(S.tab);
+  v.innerHTML=S.tab==='cashflow'?viewCashflow():S.tab==='overview'?viewOverview():S.tab==='history'?viewHistory():S.tab==='yearly'?viewYearly():S.tab==='trades'?viewTrades():S.tab==='savings'?viewSavings():viewType(S.tab);
   if(S.animTab!==S.tab){S.animTab=S.tab;let n=0;v.querySelectorAll('.vhead,.kpis>div,.cards>button,.tbl,.plan,.logs,.empty,h3.sec').forEach(el=>{el.classList.add('rise');el.style.setProperty('--i',Math.min(n++,12))})}
   if(S.tab==='crypto'||S.tab==='stock')drawSeries(S.tab);
   if(S.tab==='cashflow'){drawCfBars();drawCfYear()}
+  if(S.tab==='yearly')drawYearly();
   v.querySelectorAll('[data-pk]').forEach(el=>{const k=el.dataset.pk,val=el.textContent;
     if(S.prev[k]!=null&&S.prev[k]!==val)el.classList.add('flash');S.prev[k]=val});
 }
@@ -1010,6 +1017,62 @@ function viewHistory(){
   ${rows?`<div class="scroll tbl"><table class="stack"><thead><tr><th>Ngày</th><th>Tổng tài sản thực</th><th>Thay đổi</th><th>Chủ động</th><th>Crypto</th><th>Chứng khoán</th><th>Ngân hàng</th><th>Tiền nợ</th><th>Cho vay</th></tr></thead><tbody>${rows}</tbody></table></div>${s.length>30&&!S.histAll?'<p><button class="btn sm" type="button" id="btnMore">Xem thêm '+(s.length-30)+' lần chốt</button></p>':''}`:'<p class="empty">Chưa có lần chốt sổ nào.</p>'}
   <h3 class="sec">Nhật ký thay đổi</h3>
   ${logs?`<ul class="logs">${logs}</ul>`:'<p class="empty">Chưa có thay đổi nào trong app.</p>'}`;
+}
+
+/* ---------- yearly assets ---------- */
+const YK=['crypto','stock','bank','receivable','loan','debt'];
+function yearData(y){
+  const sn=S.snaps.slice().sort((a,b)=>a.day<b.day?-1:1);const cy=+today().slice(0,4);
+  const live=y===cy?curSnap():null;
+  const prev=sn.filter(x=>+x.day.slice(0,4)<y).pop();const inY=sn.filter(x=>+x.day.slice(0,4)===y);
+  const start=prev||inY[0]||live;
+  const months=Array.from({length:12},(_,i)=>{const m=y+'-'+String(i+1).padStart(2,'0');let e=inY.filter(x=>x.day.slice(0,7)===m).pop()||null;
+    if(live&&m===today().slice(0,7))e=live;return {m,e}});
+  const end=live||inY[inY.length-1]||start;
+  return {start,end,months,live:!!live,startFromPrev:!!prev}}
+const yv=(x,k)=>k==='debt'?-(+x[k]||0):(+x[k]||0);
+function viewYearly(){
+  const years=[...new Set(S.snaps.map(x=>+x.day.slice(0,4)))].concat(+today().slice(0,4)).sort();
+  if(!S.yrYear)S.yrYear=years[years.length-1];const y=S.yrYear;
+  const D=yearData(y);if(!D.start)return `<div class="vhead"><h2>Tổng hợp năm</h2></div><p class="empty">Chưa có dữ liệu chốt sổ cho năm ${y}.</p>`;
+  const st=D.start,en=D.end,ch=en.total-st.total;
+  let prevT=st.total;const mrows=D.months.map(o=>{if(!o.e)return {...o,d:null};const d=o.e.total-prevT;prevT=o.e.total;return {...o,d}});
+  const filled=mrows.filter(r=>r.e&&r.d!=null);const best=filled.slice().sort((a,b)=>b.d-a.d)[0],worst=filled.slice().sort((a,b)=>a.d-b.d)[0];
+  const stLbl=D.startFromPrev?'chốt '+dFmt(st.day):'lần chốt đầu tiên '+dFmt(st.day);
+  const kp=kpi('Đầu năm',esc(vnd(st.total)),esc(stLbl))+kpi(D.live?'Hiện tại':'Cuối năm',esc(vnd(en.total)),D.live?'số liệu trực tiếp':esc('chốt '+dFmt(en.day)))+
+    kpi('Thay đổi trong năm',esc(sgn(ch)),st.total?esc(pct(ch/Math.abs(st.total)*100)):'',cls(ch))+
+    kpi('Tháng tăng mạnh nhất',best&&best.d>0?esc('Tháng '+(+best.m.slice(5))):'—',best&&best.d>0?esc(sgn(best.d))+(worst&&worst.d<0?' · giảm mạnh nhất: tháng '+(+worst.m.slice(5))+' '+esc(sgn(worst.d)):''):'',best&&best.d>0?'up':'');
+  const keys=YK.filter(k=>k!=='debt'||st.debt||en.debt);
+  const crow=keys.map(k=>{const a=yv(st,k),b=yv(en,k),d=b-a;return `<tr><td><span class="ydot" style="background:${PAL[k]}"></span>${esc(TYPES[k].label)}</td><td class="num">${esc(vnd(a))}</td><td class="num"><b>${esc(vnd(b))}</b></td><td class="num ${cls(d)}">${d?esc(sgn(d)):'—'}</td><td class="num ${cls(d)}">${a&&d?esc(pct(d/Math.abs(a)*100)):'—'}</td></tr>`}).join('');
+  const mt=mrows.map(r=>r.e?`<tr><td><b>Tháng ${+r.m.slice(5)}</b><span class="sub">${r.e===en&&D.live?'hiện tại':esc(dFmt(r.e.day))}</span></td><td class="num"><b>${esc(vnd(r.e.total))}</b></td><td class="num ${cls(r.d)}">${r.e===st?'—':esc(sgn(r.d))}</td>${['crypto','stock','bank','receivable','loan'].map(k=>`<td class="num ycat">${esc(vnd(+r.e[k]||0))}</td>`).join('')}</tr>`:'').join('');
+  const i=years.indexOf(y);
+  return `<div class="vhead cfhead"><h2>Tổng hợp năm</h2>
+    <div class="mnav"><button class="iconbtn" type="button" data-yr="-1" aria-label="Năm trước" ${i>0?'':'disabled'}>‹</button><b>Năm ${y}</b><button class="iconbtn" type="button" data-yr="1" aria-label="Năm sau" ${i<years.length-1?'':'disabled'}>›</button></div></div>
+  <p class="mute" style="margin:-6px 0 16px;font-size:14px">Tính theo số liệu chốt sổ cuối mỗi tháng. Không gồm quỹ tiết kiệm cho con.</p>
+  <div class="kpis">${kp}</div>
+  <div class="card pc"><div class="dhead"><span class="ic">${icon('activity')}</span><span class="lbl">Tài sản cuối mỗi tháng · ${y}</span><span class="lg">${['crypto','stock','bank','receivable','loan'].map(k=>`<i style="background:${PAL[k]}"></i>${TYPES[k].label}`).join('')}</span></div><div class="cwrap"><svg class="schart" id="yrbars" role="img" aria-label="Biểu đồ cột chồng tài sản theo tháng"></svg><div class="ctip" hidden></div></div></div>
+  <h3 class="sec">Theo hạng mục</h3>
+  <div class="scroll tbl"><table class="stack"><thead><tr><th>Hạng mục</th><th>Đầu năm</th><th>${D.live?'Hiện tại':'Cuối năm'}</th><th>Thay đổi</th><th>%</th></tr></thead><tbody>${crow}
+    <tr class="ytot"><td><b>Tổng tài sản thực</b></td><td class="num">${esc(vnd(st.total))}</td><td class="num"><b>${esc(vnd(en.total))}</b></td><td class="num ${cls(ch)}">${esc(sgn(ch))}</td><td class="num ${cls(ch)}">${st.total?esc(pct(ch/Math.abs(st.total)*100)):'—'}</td></tr></tbody></table></div>
+  <h3 class="sec">Từng tháng</h3>
+  ${mt?`<div class="scroll tbl"><table class="stack"><thead><tr><th>Tháng</th><th>Tổng tài sản</th><th>So tháng trước</th><th>Crypto</th><th>Chứng khoán</th><th>Ngân hàng</th><th>Tiền nợ</th><th>Cho vay</th></tr></thead><tbody>${mt}</tbody></table></div>`:'<p class="empty">Chưa có lần chốt sổ nào trong năm.</p>'}`;
+}
+function drawYearly(){
+  const svg=$('#yrbars');if(!svg)return;const W=svg.clientWidth||600,H=svg.clientHeight||240;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const D=yearData(S.yrYear);if(!D.start)return;const ks=['crypto','stock','bank','receivable','loan'];
+  const tot=e=>ks.reduce((s,k)=>s+Math.max(0,+e[k]||0),0);
+  const mx=Math.max(1,...D.months.filter(o=>o.e).map(o=>tot(o.e))),pt=22,pb=22,bw=(W-8)/12,ch=H-pt-pb,cur=today().slice(0,7);
+  let g='';for(let j=0;j<=2;j++){const yy=pt+(1-j/2)*ch;g+=`<line x1="4" x2="${W-4}" y1="${yy}" y2="${yy}" stroke="currentColor" opacity=".1"/>`;if(j===2)g+=`<text x="${W-6}" y="${yy-6}" text-anchor="end" font-size="11" fill="currentColor" opacity=".8" paint-order="stroke" stroke="var(--card)" stroke-width="3">${esc(vnd(mx*j/2))}</text>`}
+  D.months.forEach((o,i)=>{const x=4+i*bw+bw*.2,w=Math.max(3,bw*.6);
+    if(o.e){let base=H-pb;for(const k of ks){const h=Math.max(0,+o.e[k]||0)/mx*ch;if(h>0){g+=`<rect x="${x.toFixed(1)}" y="${(base-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${PAL[k]}" opacity=".9"/>`;base-=h}}}
+    g+=`<text x="${(4+i*bw+bw/2).toFixed(1)}" y="${H-6}" font-size="11" fill="currentColor" opacity="${o.m===cur?1:.6}" font-weight="${o.m===cur?700:400}" text-anchor="middle">T${i+1}</text>`});
+  svg.innerHTML=g+`<rect class="hit" x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+  const tip=svg.parentElement.querySelector('.ctip');
+  const mv=e=>{const b=svg.getBoundingClientRect();const x=((e.touches?e.touches[0].clientX:e.clientX)-b.left)*(W/b.width);const i=Math.max(0,Math.min(11,Math.floor((x-4)/bw)));const o=D.months[i];
+    if(!o.e){tip.hidden=true;return}
+    tip.innerHTML=`<div class="tt">${esc(monthName(o.m))}</div>${ks.map(k=>`<div class="tr"><i style="background:${PAL[k]}"></i><span>${TYPES[k].label}</span><b class="num">${esc(vnd(+o.e[k]||0))}</b></div>`).join('')}${o.e.debt?`<div class="tr"><i style="background:${PAL.debt}"></i><span>Bạn đang nợ</span><b class="num">−${esc(vnd(o.e.debt))}</b></div>`:''}<div class="tr"><i style="background:var(--fg)"></i><span><b>Tổng tài sản thực</b></span><b class="num">${esc(vnd(o.e.total))}</b></div>`;
+    tip.hidden=false;const host=tip.parentElement.getBoundingClientRect();const px=b.left-host.left+(4+i*bw+bw/2)*(b.width/W);const tw=tip.offsetWidth;let left=px+12;if(left+tw>host.width-8)left=px-tw-12;tip.style.transform=`translate(${Math.max(8,left)}px,8px)`};
+  const hit=svg.querySelector('.hit');hit.addEventListener('mousemove',mv);hit.addEventListener('mouseleave',()=>tip.hidden=true);hit.addEventListener('touchstart',mv,{passive:true});hit.addEventListener('touchmove',mv,{passive:true});
 }
 
 /* ---------- edit dialog ---------- */
@@ -1471,6 +1534,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.cash){openCash(t.dataset.cash);return}
   if(t.dataset.cf){openCf(t.dataset.cf);return}
   if(t.dataset.cfedit){openCf(null,t.dataset.cfedit);return}
+  if(t.dataset.yr){const ys=[...new Set(S.snaps.map(x=>+x.day.slice(0,4)))].concat(+today().slice(0,4)).sort();const i=ys.indexOf(S.yrYear)+ +t.dataset.yr;if(ys[i]){S.yrYear=ys[i];S.animTab=null;renderView()}return}
   if(t.dataset.cfview){S.cfView=t.dataset.cfview;if(S.cfView==='year')S.cfYear=+(S.cfMonth||cfDefaultMonth()).slice(0,4);S.animTab=null;renderView();return}
   if(t.dataset.cfyear){S.cfYear+=+t.dataset.cfyear;S.animTab=null;renderView();return}
   if(t.dataset.cfgo){S.cfMonth=t.dataset.cfgo;S.cfView='month';S.animTab=null;renderView();scrollTo({top:0});return}
@@ -1506,11 +1570,11 @@ $('#frm').addEventListener('change',e=>{
   cfCalc();
   tradeCalc();cashCalc()});
 $('#frmSet').addEventListener('submit',e=>{e.preventDefault();S.set.usdVnd=$('#f_usdVnd').value;if($('#f_cfStart').value)S.set.cfStart=$('#f_cfStart').value;S.cfMonth=null;S.set.interval=+$('#f_interval').value||15;lsSaveSet();startPolling();$('#dlgSet').close();render();ok('Đã lưu cài đặt.')});
-function route(){const h=location.hash.slice(1);S.tab=['overview','cashflow','trades','history',...ORDER].includes(h)?h:'overview';renderView()}
+function route(){const h=location.hash.slice(1);S.tab=['overview','cashflow','trades','history','yearly',...ORDER].includes(h)?h:'overview';renderView()}
 addEventListener('hashchange',()=>{route();const m=$('#dlgMore');if(m.open)m.close();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 $('#dlgMore').addEventListener('click',e=>{if(e.target.id==='dlgMore')e.target.close()});
 const ro=new ResizeObserver(()=>drawChart());ro.observe($('#chart'));
-let rsT=0;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(S.tab==='crypto'||S.tab==='stock')drawSeries(S.tab);if(S.tab==='cashflow'){drawCfBars();drawCfYear()}},150)});
+let rsT=0;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(S.tab==='crypto'||S.tab==='stock')drawSeries(S.tab);if(S.tab==='cashflow'){drawCfBars();drawCfYear()}if(S.tab==='yearly')drawYearly()},150)});
 
 /* ---------- auth ---------- */
 $('#authForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#authMsg');m.textContent='Đang đăng nhập…';

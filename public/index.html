@@ -52,6 +52,24 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 pre,.scroll{overflow-x:auto}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rise{opacity:1}}
+.dhead .lg{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)}.dhead .lg i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-left:6px}
+.ymtbl{padding:6px 0;overflow:hidden}
+.ymrow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:110px repeat(3,minmax(0,1fr)) 90px minmax(0,1.3fr);gap:16px;align-items:center;width:100%;padding:12px 20px;font-size:14.5px;border-top:1px solid var(--line);cursor:pointer;transition:background .15s}
+.ymrow:hover{background:var(--muted)}.ymrow:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+.ymrow>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ymrow .num{text-align:right}
+.ymh{cursor:default;border-top:0;font-size:12.5px;color:var(--mute);font-weight:500;padding-top:8px;padding-bottom:8px}.ymh:hover{background:none}.ymh span:nth-child(n+2):nth-child(-n+5){text-align:right}
+.ymrow.off{opacity:.45}.ymm{font-weight:600}
+.ymt{cursor:default;background:var(--muted);font-weight:600}.ymt:hover{background:var(--muted)}
+.ymtop{display:flex;align-items:center;gap:8px;color:var(--mute);padding-left:12px}.ymtop i{width:8px;height:8px;border-radius:50%;flex:none}
+@media (max-width:760px){
+ .ymh{display:none}
+ .ymrow{grid-template-columns:1fr 1fr;gap:6px 12px;padding:14px 16px}
+ .ymrow .ymm{grid-column:1/-1;font-size:15px}
+ .ymrow>span[data-l]{display:flex;justify-content:space-between;gap:8px;text-align:left}
+ .ymrow>span[data-l]::before{content:attr(data-l);color:var(--mute);font-weight:400;font-family:Geist,system-ui,sans-serif}
+ .ymrow .ymtop{grid-column:1/-1;padding-left:0}
+ .ymrow .ymtop::before{flex:1}.ymrow.off{display:none}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -450,7 +468,7 @@ const ORDER=['crypto','stock','bank','receivable','loan','savings','debt'];
 const RANGES=[[30,'30 ngày'],[90,'90 ngày'],[180,'6 tháng'],[365,'1 năm'],[0,'Tất cả']];
 const LIQUID=['crypto','stock','bank'];
 
-const S={mode:'demo',sb:null,user:null,assets:[],snaps:[],logs:[],trades:[],cashflows:[],cfMonth:null,cfScope:'all',
+const S={mode:'demo',sb:null,user:null,assets:[],snaps:[],logs:[],trades:[],cashflows:[],cfMonth:null,cfScope:'all',cfView:'month',cfYear:null,
   prices:{crypto:{},stock:{},usdVnd:null,at:null},
   set:{usdVnd:'',interval:15},tab:'overview',range:0,prev:{},histAll:false};
 
@@ -632,7 +650,7 @@ function navHTML(tl,cur,more){
   for(const g of NAV_GROUPS){const its=g.items.filter(k=>lab[k]&&(!more||!more.includes(k)));if(!its.length)continue;
     const active=its.includes(S.tab),closed=!more&&col[g.id]&&!active;
     h+=`<div class="ngrp${closed?' closed':''}${active?' act':''}">${more?`<div class="nhead">${icon(g.ic)}<span>${g.label}</span></div>`
-      :`<button type="button" class="nhead" data-navgrp="${g.id}" aria-expanded="${!closed}">${icon(g.ic)}<span>${g.label}</span><em class="ncount">${its.length}</em><svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`}<div class="nitems">${its.map(link).join('')}</div></div>`}
+      :`<button type="button" class="nhead" data-navgrp="${g.id}" aria-expanded="${!closed}">${icon(g.ic)}<span>${g.label}</span><svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`}<div class="nitems">${its.map(link).join('')}</div></div>`}
   return h}
 function tabList(){const t=[['overview','Tổng quan'],['cashflow','Thu chi'],['crypto','Crypto'],['stock','Chứng khoán'],['bank','Ngân hàng'],['receivable','Tiền nợ'],['loan','Cho vay'],['savings','Quỹ cho con']];
   if(S.assets.some(a=>a.type==='debt')||S.tab==='debt')t.push(['debt','Bạn đang nợ']);
@@ -789,7 +807,7 @@ function renderView(){
   v.innerHTML=S.tab==='cashflow'?viewCashflow():S.tab==='overview'?viewOverview():S.tab==='history'?viewHistory():S.tab==='trades'?viewTrades():S.tab==='savings'?viewSavings():viewType(S.tab);
   if(S.animTab!==S.tab){S.animTab=S.tab;let n=0;v.querySelectorAll('.vhead,.kpis>div,.cards>button,.tbl,.plan,.logs,.empty,h3.sec').forEach(el=>{el.classList.add('rise');el.style.setProperty('--i',Math.min(n++,12))})}
   if(S.tab==='crypto'||S.tab==='stock')drawSeries(S.tab);
-  if(S.tab==='cashflow')drawCfBars();
+  if(S.tab==='cashflow'){drawCfBars();drawCfYear()}
   v.querySelectorAll('[data-pk]').forEach(el=>{const k=el.dataset.pk,val=el.textContent;
     if(S.prev[k]!=null&&S.prev[k]!==val)el.classList.add('flash');S.prev[k]=val});
 }
@@ -1195,7 +1213,9 @@ const accName=id=>{const a=S.assets.find(x=>x.id===id);return a?a.name:'(tài kh
 function cfFiltered(m){const l=S.cashflows.filter(x=>ym(x.day)===m);return l}
 const cfSum=(l,k)=>l.filter(x=>x.kind===k).reduce((s,x)=>s+(+x.amount||0),0);
 
+const cfSwitch=()=>`<div class="chips" role="tablist" aria-label="Chế độ xem">${[['month','Theo tháng'],['year','Tổng hợp năm']].map(([k,l])=>`<button type="button" data-cfview="${k}" aria-pressed="${S.cfView===k}">${l}</button>`).join('')}</div>`;
 function viewCashflow(){
+  if(S.cfView==='year')return viewCfYear();
   if(!S.cfMonth)S.cfMonth=cfDefaultMonth();
   const m=S.cfMonth,start=cfStart(),list=cfFiltered(m),prev=cfFiltered(addMonth(m,-1));
   const inc=cfSum(list,'income'),exp=cfSum(list,'expense'),pexp=cfSum(prev,'expense'),pinc=cfSum(prev,'income');
@@ -1224,6 +1244,7 @@ function viewCashflow(){
   return `<div class="vhead cfhead"><h2>Thu chi</h2>
     <div class="mnav"><button class="iconbtn" type="button" data-cfmonth="-1" aria-label="Tháng trước" ${canPrev?'':'disabled'}>‹</button><b>${esc(monthName(m))}</b><button class="iconbtn" type="button" data-cfmonth="1" aria-label="Tháng sau">›</button></div>
     <button class="btn" type="button" id="btnReconcile">${icon('check')}Đối soát số dư</button><button class="btn dark hide-m" type="button" data-cf="expense">${icon('plus')}Ghi thu/chi</button></div>
+  ${cfSwitch()}
   ${ym(today())<ym(start)&&m===ym(start)?`<div class="note">Sổ thu chi bắt đầu từ <b>${esc(dFmt(start))}</b>. Trước ngày đó, bấm <b>Đối soát số dư</b> để số dư các tài khoản khớp với số thật trong ngân hàng. Từ ${esc(dFmt(start))}, mỗi khoản thu/chi bạn ghi sẽ tự cộng/trừ vào đúng tài khoản.</div>`:''}
   <div class="kpis">${kp}</div>
   <div class="duo"><div class="card pc"><div class="dhead"><span class="ic">${icon('activity')}</span><span class="lbl">Chi theo ngày · ${esc(monthName(m))}</span></div><div class="cwrap"><svg class="schart" id="cfbars" role="img" aria-label="Biểu đồ cột chi tiêu theo ngày"></svg><div class="ctip" hidden></div></div></div>
@@ -1234,6 +1255,57 @@ function viewCashflow(){
   <button class="fab" type="button" data-cf="expense" aria-label="Ghi thu chi">${icon('plus')}</button>`;
 }
 
+function cfYearData(y){
+  const ms=Array.from({length:12},(_,i)=>y+'-'+String(i+1).padStart(2,'0'));
+  return ms.map(m=>{const l=cfFiltered(m),inc=cfSum(l,'income'),exp=cfSum(l,'expense');const bc={};for(const x of l.filter(x=>x.kind==='expense'))bc[x.category||'Khác']=(bc[x.category||'Khác']||0)+(+x.amount||0);
+    const top=Object.entries(bc).sort((a,b)=>b[1]-a[1])[0];return {m,inc,exp,net:inc-exp,n:l.length,top}})}
+function viewCfYear(){
+  const start=cfStart();if(!S.cfYear)S.cfYear=+cfDefaultMonth().slice(0,4);const y=S.cfYear;
+  const data=cfYearData(y),inc=data.reduce((s,d)=>s+d.inc,0),exp=data.reduce((s,d)=>s+d.exp,0),net=inc-exp;
+  const cur=ym(today()),active=data.filter(d=>d.m>=ym(start)&&d.m<=cur&&d.m.slice(0,4)==String(y));
+  const nm=Math.max(active.length,data.filter(d=>d.n).length),withExp=data.filter(d=>d.exp);
+  const maxM=withExp.slice().sort((a,b)=>b.exp-a.exp)[0];
+  const kp=kpi('Tổng thu năm',esc(vnd(inc)),'',inc?'up':'')+kpi('Tổng chi năm',esc(vnd(exp)),maxM?'Nhiều nhất: tháng '+(+maxM.m.slice(5)):'',exp?'down':'')+
+    kpi('Tích luỹ (thu − chi)',esc(sgn(net)),inc?esc(nf.format(Math.max(0,net/inc*100)))+'% thu nhập giữ lại':'',cls(net))+
+    kpi('Chi trung bình/tháng',esc(vnd(nm?exp/nm:0)),nm?'tính trên '+nm+' tháng':'chưa có dữ liệu');
+  const byCat={};for(const d of data)for(const x of cfFiltered(d.m).filter(x=>x.kind==='expense'))byCat[x.category||'Khác']=(byCat[x.category||'Khác']||0)+(+x.amount||0);
+  const items=Object.entries(byCat).map(([k,v])=>({k,label:k,v,c:catColor('expense',k)})).sort((a,b)=>b.v-a.v);
+  const legend=items.map(x=>`<li data-k="${esc(x.k)}"><i style="background:${x.c}"></i><span>${esc(x.label)}</span><b class="num">${nf2.format(x.v/exp*100)}%</b><span class="num amt">${esc(vnd(x.v))}</span></li>`).join('');
+  const rows=data.map(d=>{const off=d.m<ym(start)||d.m>cur;const rate=d.inc?Math.round(Math.max(0,d.net/d.inc*100))+'%':'—';
+    return `<button type="button" class="ymrow${off&&!d.n?' off':''}" data-cfgo="${d.m}"><span class="ymm">Tháng ${+d.m.slice(5)}</span>
+      <span class="num up" data-l="Thu">${d.inc?esc(vnd(d.inc)):'—'}</span><span class="num down" data-l="Chi">${d.exp?esc(vnd(d.exp)):'—'}</span>
+      <span class="num ${d.n?cls(d.net):'mute'}" data-l="Còn lại">${d.n?esc(sgn(d.net)):'—'}</span><span class="num mute" data-l="Giữ lại">${rate}</span>
+      <span class="ymtop" data-l="Chi nhiều nhất">${d.top?`<i style="background:${catColor('expense',d.top[0])}"></i>${esc(d.top[0])}`:'—'}</span></button>`}).join('');
+  const minY=+ym(start).slice(0,4);
+  return `<div class="vhead cfhead"><h2>Thu chi</h2>
+    <div class="mnav"><button class="iconbtn" type="button" data-cfyear="-1" aria-label="Năm trước" ${y>minY?'':'disabled'}>‹</button><b>Năm ${y}</b><button class="iconbtn" type="button" data-cfyear="1" aria-label="Năm sau">›</button></div>
+    <button class="btn" type="button" id="btnReconcile">${icon('check')}Đối soát số dư</button><button class="btn dark hide-m" type="button" data-cf="expense">${icon('plus')}Ghi thu/chi</button></div>
+  ${cfSwitch()}
+  <div class="kpis">${kp}</div>
+  <div class="duo"><div class="card pc"><div class="dhead"><span class="ic">${icon('activity')}</span><span class="lbl">Thu & chi theo tháng · ${y}</span><span class="lg"><i style="background:var(--up)"></i>Thu<i style="background:var(--down)"></i>Chi</span></div><div class="cwrap"><svg class="schart" id="cfybars" role="img" aria-label="Biểu đồ thu chi 12 tháng"></svg><div class="ctip" hidden></div></div></div>
+    <div class="card pc donut"><div class="dhead"><span class="ic">${icon('pie')}</span><span class="lbl">Chi theo danh mục · cả năm</span></div>${exp?`<div class="dwrap">${donutSVG(items,'Tổng chi')}</div><ul class="legend">${legend}</ul>`:'<p class="hint">Chưa có khoản chi nào trong năm.</p>'}</div></div>
+  <h3 class="sec">Từng tháng</h3>
+  <div class="card ymtbl"><div class="ymrow ymh"><span>Tháng</span><span>Thu</span><span>Chi</span><span>Còn lại</span><span>Giữ lại</span><span>Chi nhiều nhất</span></div>${rows}
+    <div class="ymrow ymt"><span class="ymm">Cả năm</span><span class="num up" data-l="Thu">${esc(vnd(inc))}</span><span class="num down" data-l="Chi">${esc(vnd(exp))}</span><span class="num ${cls(net)}" data-l="Còn lại">${esc(sgn(net))}</span><span class="num mute" data-l="Giữ lại">${inc?Math.round(Math.max(0,net/inc*100))+'%':'—'}</span><span class="ymtop" data-l="Chi nhiều nhất">${items[0]?`<i style="background:${items[0].c}"></i>${esc(items[0].label)}`:'—'}</span></div></div>
+  <p class="hint">Bấm vào một tháng để xem chi tiết từng khoản.</p>
+  <button class="fab" type="button" data-cf="expense" aria-label="Ghi thu chi">${icon('plus')}</button>`;
+}
+function drawCfYear(){
+  const svg=$('#cfybars');if(!svg)return;const W=svg.clientWidth||600,H=svg.clientHeight||220;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const data=cfYearData(S.cfYear),has=data.some(d=>d.inc||d.exp),mx=Math.max(1,...data.map(d=>Math.max(d.inc,d.exp))),pt=22,pb=22,bw=(W-8)/12,cur=ym(today());
+  let g='';for(let j=0;j<=2;j++){const y=pt+(1-j/2)*(H-pt-pb);g+=`<line x1="4" x2="${W-4}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".1"/>`;if(j&&has)g+=`<text x="${W-6}" y="${y-6}" text-anchor="end" font-size="11" fill="currentColor" opacity=".8" paint-order="stroke" stroke="var(--card)" stroke-width="3">${esc(vnd(mx*j/2))}</text>`}
+  data.forEach((d,i)=>{const x=4+i*bw,w=Math.max(2,bw*.3),hI=d.inc/mx*(H-pt-pb),hE=d.exp/mx*(H-pt-pb);
+    g+=`<rect x="${(x+bw*.18).toFixed(1)}" y="${(H-pb-hI).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(d.inc?2:0,hI).toFixed(1)}" rx="2" fill="var(--up)" opacity=".9"/>`;
+    g+=`<rect x="${(x+bw*.18+w+2).toFixed(1)}" y="${(H-pb-hE).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(d.exp?2:0,hE).toFixed(1)}" rx="2" fill="var(--down)" opacity=".9"/>`;
+    g+=`<text x="${(x+bw/2).toFixed(1)}" y="${H-6}" font-size="11" fill="currentColor" opacity="${d.m===cur?1:.6}" font-weight="${d.m===cur?700:400}" text-anchor="middle">T${i+1}</text>`});
+  svg.innerHTML=g+`<rect class="hit" x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+  const tip=svg.parentElement.querySelector('.ctip');
+  const mv=e=>{const b=svg.getBoundingClientRect();const x=((e.touches?e.touches[0].clientX:e.clientX)-b.left)*(W/b.width);const i=Math.max(0,Math.min(11,Math.floor((x-4)/bw)));const d=data[i];
+    tip.innerHTML=`<div class="tt">${esc(monthName(d.m))}</div><div class="tr"><i style="background:var(--up)"></i><span>Thu</span><b class="num">${esc(vnd(d.inc))}</b></div><div class="tr"><i style="background:var(--down)"></i><span>Chi</span><b class="num">${esc(vnd(d.exp))}</b></div><div class="tr"><i style="background:var(--mute)"></i><span>Còn lại</span><b class="num">${esc(sgn(d.net))}</b></div>`;
+    tip.hidden=false;const host=tip.parentElement.getBoundingClientRect();const px=b.left-host.left+(4+i*bw+bw/2)*(b.width/W);const tw=tip.offsetWidth;let left=px+12;if(left+tw>host.width-8)left=px-tw-12;tip.style.transform=`translate(${Math.max(8,left)}px,8px)`};
+  const hit=svg.querySelector('.hit');hit.addEventListener('mousemove',mv);hit.addEventListener('mouseleave',()=>tip.hidden=true);hit.addEventListener('touchstart',mv,{passive:true});hit.addEventListener('touchmove',mv,{passive:true});
+  hit.addEventListener('click',e=>{const b=svg.getBoundingClientRect();const i=Math.max(0,Math.min(11,Math.floor(((e.clientX-b.left)*(W/b.width)-4)/bw)));if(e.pointerType==='mouse'||!e.pointerType){S.cfMonth=data[i].m;S.cfView='month';S.animTab=null;renderView()}});
+}
 function drawCfBars(){
   const svg=$('#cfbars');if(!svg)return;const W=svg.clientWidth||600,H=svg.clientHeight||220;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const m=S.cfMonth,dim=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),list=cfFiltered(m).filter(x=>x.kind==='expense');
@@ -1399,6 +1471,9 @@ document.addEventListener('click',e=>{
   if(t.dataset.cash){openCash(t.dataset.cash);return}
   if(t.dataset.cf){openCf(t.dataset.cf);return}
   if(t.dataset.cfedit){openCf(null,t.dataset.cfedit);return}
+  if(t.dataset.cfview){S.cfView=t.dataset.cfview;if(S.cfView==='year')S.cfYear=+(S.cfMonth||cfDefaultMonth()).slice(0,4);S.animTab=null;renderView();return}
+  if(t.dataset.cfyear){S.cfYear+=+t.dataset.cfyear;S.animTab=null;renderView();return}
+  if(t.dataset.cfgo){S.cfMonth=t.dataset.cfgo;S.cfView='month';S.animTab=null;renderView();scrollTo({top:0});return}
   if(t.dataset.cfmonth){S.cfMonth=addMonth(S.cfMonth||cfDefaultMonth(),+t.dataset.cfmonth);S.animTab=null;renderView();return}
   if(t.dataset.cfscope){S.cfScope=t.dataset.cfscope;renderView();return}
   if(t.dataset.cfcat!=null){const i=$('#f_category');if(i){i.value=t.dataset.cfcat;$('#frm').querySelectorAll('.catchip').forEach(c=>c.setAttribute('aria-pressed',c===t));}return}
@@ -1435,7 +1510,7 @@ function route(){const h=location.hash.slice(1);S.tab=['overview','cashflow','tr
 addEventListener('hashchange',()=>{route();const m=$('#dlgMore');if(m.open)m.close();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 $('#dlgMore').addEventListener('click',e=>{if(e.target.id==='dlgMore')e.target.close()});
 const ro=new ResizeObserver(()=>drawChart());ro.observe($('#chart'));
-let rsT=0;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(S.tab==='crypto'||S.tab==='stock')drawSeries(S.tab);if(S.tab==='cashflow')drawCfBars()},150)});
+let rsT=0;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(S.tab==='crypto'||S.tab==='stock')drawSeries(S.tab);if(S.tab==='cashflow'){drawCfBars();drawCfYear()}},150)});
 
 /* ---------- auth ---------- */
 $('#authForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#authMsg');m.textContent='Đang đăng nhập…';

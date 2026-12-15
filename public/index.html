@@ -13,16 +13,16 @@
 <meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-title" content="Sổ tài sản">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#FAFAFA,#0E0E0E);--card:light-dark(#FFFFFF,#171717);--muted:light-dark(#F2F2F2,#202020);--line:light-dark(#E4E4E4,#2A2A2A);
 --fg:light-dark(#121212,#EDEDED);--mute:light-dark(#5E5E5E,#9B9B9B);--pri:#3ECF8E;--pri2:#5ADBA0;--onpri:#06120C;--ring:#3ECF8E;--amber:light-dark(#92400E,#FBBF24);
 --up:light-dark(#047857,#3ECF8E);--down:light-dark(#B91C1C,#F87171);--slate:light-dark(#A3A3A3,#3F3F3F);
---r:12px;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;--ease:cubic-bezier(.16,1,.3,1);--sh:light-dark(0 1px 2px rgb(0 0 0/.05),0 1px 0 rgb(0 0 0/.4))}
+--r:12px;--mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;--ease:cubic-bezier(.16,1,.3,1);--sh:light-dark(0 1px 2px rgb(0 0 0/.05),0 1px 0 rgb(0 0 0/.4))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Geist",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{line-height:1.1;margin:0;font-weight:700;letter-spacing:-.03em}
 body{background:
  radial-gradient(900px 480px at 10% -10%,light-dark(rgb(62 207 142/.10),rgb(62 207 142/.12)),transparent 70%),
@@ -38,7 +38,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;op
 button,input,select,textarea{font:inherit;color:inherit}
 button,a,[role=button]{cursor:pointer}
 :focus-visible{outline:2px solid var(--ring);outline-offset:2px}
-.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
 .up{color:var(--up)}.down{color:var(--down)}.mute{color:var(--mute)}
 svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600;font-size:15px;transition:background .2s,border-color .2s,transform .1s}
@@ -133,19 +133,46 @@ body.authmode #auth{display:grid!important;place-items:center;min-height:100vh;m
 .hl{padding:22px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden}
 
 .lbl{font-size:13px;color:var(--mute);font-weight:300}
-.big{font-size:clamp(30px,4vw,44px);font-weight:600;line-height:1.05;letter-spacing:-.04em;margin-top:6px}
+.big{font-size:clamp(28px,3.4vw,42px);font-weight:700;line-height:1.05;letter-spacing:-.035em;margin-top:6px;white-space:nowrap}
 .big mark{background:none;color:inherit}
-.deltas{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
-.deltas b{display:block;font-size:17px;font-weight:600}
+.deltas{display:grid;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+.deltas>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.deltas b{font-size:15px;font-weight:600}
+.donut{border-top:1px solid var(--line);padding-top:14px}
+.dhead,.kh{display:flex;align-items:center;gap:8px}
+.ic{width:28px;height:28px;flex:none;border-radius:8px;background:var(--muted);display:grid;place-items:center;color:var(--fg)}
+.ic svg.i{width:16px;height:16px}
+.dwrap{display:grid;place-items:center;padding:10px 0 6px}.dwrap svg{width:min(190px,70%);height:auto;overflow:visible}
+.seg-d{transition:stroke-width .2s var(--ease),opacity .2s}
+.donut:has(li:hover) .seg-d{opacity:.3}.donut:has(li[data-k=crypto]:hover) .seg-d[data-k=crypto]{opacity:1;stroke-width:24}.donut:has(li[data-k=stock]:hover) .seg-d[data-k=stock]{opacity:1;stroke-width:24}.donut:has(li[data-k=bank]:hover) .seg-d[data-k=bank]{opacity:1;stroke-width:24}.donut:has(li[data-k=receivable]:hover) .seg-d[data-k=receivable]{opacity:1;stroke-width:24}.donut:has(li[data-k=loan]:hover) .seg-d[data-k=loan]{opacity:1;stroke-width:24}.donut:has(li[data-k=savings]:hover) .seg-d[data-k=savings]{opacity:1;stroke-width:24}
+.legend{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px}
+.legend li{display:grid;grid-template-columns:10px minmax(0,1fr) 4.2em auto;gap:10px;align-items:center;font-size:13px;padding:5px 6px;border-radius:6px;cursor:default}
+.legend li:hover{background:var(--muted)}
+.legend i{width:10px;height:10px;border-radius:3px}
+.legend em{font-style:normal;color:var(--mute)}
+.legend b{text-align:right;font-weight:600}.legend .amt{text-align:right;color:var(--mute)}
 .hr{padding:18px 18px 12px;display:flex;flex-direction:column}
 .hr .hh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .hr .hh h2{font-size:16px;margin-right:auto}
-.ranges{display:flex;gap:2px;background:var(--muted);padding:3px;border-radius:10px}
+.ranges{display:flex;gap:2px;background:var(--muted);padding:3px;border-radius:10px;overflow-x:auto;max-width:100%}
+.ranges button{white-space:nowrap;flex:none}
+@media(max-width:600px){.hr .hh .ranges{flex:1 0 100%}.hr .hh .ranges button{flex:1}}
 .ranges button{min-height:34px;padding:0 10px;border:0;background:none;border-radius:8px;font-size:13px;font-weight:500;color:var(--mute);transition:background .2s,color .2s}
 .ranges button[aria-pressed=true]{background:var(--card);color:var(--fg);box-shadow:var(--sh)}
 #chart{width:100%;flex:1;min-height:clamp(220px,32vh,300px);display:block;color:var(--mute);border-radius:8px}
 #chart:focus-visible{outline:2px solid var(--ring)}
-.tip{font-size:13px;min-height:20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cwrap{position:relative;flex:1;display:flex;flex-direction:column}
+.clegend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:2px 0 8px}
+.clegend span,.ctip .tr{display:flex;align-items:center;gap:8px}
+.clegend i,.ctip i{width:14px;height:3px;border-radius:2px;flex:none}
+.clegend i.dash,.ctip i.dash{background:repeating-linear-gradient(90deg,var(--fg) 0 4px,transparent 4px 7px);opacity:.7}
+.ctip{position:absolute;left:0;top:0;pointer-events:none;min-width:250px;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 12px 32px light-dark(rgb(0 0 0/.12),rgb(0 0 0/.55));font-size:13px;display:grid;gap:6px;z-index:3}
+.ctip[hidden]{display:none}
+.ctip .tt{font-weight:600;color:var(--fg);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ctip .tr span{color:var(--mute);margin-right:auto}
+.ctip .tr b{font-weight:600;color:var(--fg)}.ctip .tr b.up{color:var(--up)}.ctip .tr b.down{color:var(--down)}
+.ctip .tr.sub i{background:none;width:14px}
 .mixrow{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;padding:4px 0}
 .bar{height:8px;background:var(--muted);border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--pri);border-radius:4px}
@@ -164,8 +191,9 @@ body.authmode #auth{display:grid!important;place-items:center;min-height:100vh;m
   </div>
   <div class="card hr">
     <div class="hh"><h2>Diễn biến tài sản</h2><div class="ranges" id="ranges" role="group" aria-label="Khoảng thời gian"></div></div>
-    <svg id="chart" role="img" tabindex="0" aria-label="Biểu đồ tổng tài sản thực theo ngày. Dùng phím mũi tên trái phải để xem từng mốc."></svg>
-    <div class="tip mute" id="tip" aria-live="polite">Rê chuột, chạm hoặc dùng phím mũi tên để xem từng mốc</div>
+    <div class="clegend" id="chartLegend"></div>
+    <div class="cwrap"><svg id="chart" role="img" tabindex="0" aria-label="Biểu đồ tổng tài sản thực theo ngày. Dùng phím mũi tên trái phải để xem từng mốc."></svg><div class="ctip" id="ctip" hidden></div></div>
+    <div class="sr" id="tip" aria-live="polite"></div>
   </div>
 </section>
 
@@ -175,7 +203,7 @@ body.authmode #auth{display:grid!important;place-items:center;min-height:100vh;m
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:12px}
 @media(max-width:600px){.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpis>div{padding:12px}.kpis b{font-size:15px}.vhead .btn{flex:1;justify-content:center}}
 .kpis>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}
-.kpis b{display:block;font-size:21px;line-height:1.25;font-weight:600;margin:4px 0 2px}
+.kpis b{display:block;font-size:21px;line-height:1.25;font-weight:600;margin:10px 0 2px}
 .tbl{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:4px 16px;box-shadow:var(--sh)}
 table{width:100%;border-collapse:collapse}
 th{font-size:12px;color:var(--mute);font-weight:500;text-align:right;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -317,6 +345,16 @@ const IC={
  more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
  settings:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
  plus:'<path d="M5 12h14"/><path d="M12 5v14"/>'};
+Object.assign(IC,{
+ wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+ activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+ check:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+ rate:'<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+ calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+ cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+ pie:'<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>'});
+const KICON=[[/chủ động/i,'activity'],[/đang giữ/i,'stock'],[/đã chốt/i,'check'],[/tỷ giá|lãi suất|lãi .*tháng|lãi tiết kiệm/i,'rate'],[/tiền sẵn/i,'cash'],[/hạn/i,'calendar'],[/số lệnh/i,'trades'],[/cho vay/i,'loan'],[/nợ|chưa trả/i,'receivable'],[/tài khoản/i,'bank'],[/coin/i,'crypto'],[/cổ phiếu/i,'stock']];
+const kicon=l=>{for(const [re,k] of KICON)if(re.test(l))return k;return 'wallet'};
 const icon=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
 const STATUS={receivable:['Chưa trả','Đã trả'],loan:['Đang vay','Đã trả'],debt:['Đang nợ','Đã trả']};
 const ORDER=['crypto','stock','bank','receivable','loan','savings','debt'];
@@ -332,8 +370,7 @@ const nf=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:0});
 const nf2=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2});
 const nf8=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:8});
 const vnd=v=>v==null||isNaN(v)?'—':nf.format(Math.round(v))+' ₫';
-function short(v){if(v==null||isNaN(v))return '—';const a=Math.abs(v),s=v<0?'−':'';
-  if(a>=1e9)return s+nf2.format(a/1e9)+' tỷ';if(a>=1e6)return s+nf2.format(a/1e6)+' tr';if(a>=1e3)return s+nf.format(a/1e3)+' k';return s+nf.format(a)}
+function short(v){return vnd(v)}
 const usd=v=>v==null||isNaN(v)?'—':'$'+(Math.abs(v)<1?nf8:nf2).format(v);
 const pct=v=>v==null||!isFinite(v)?'—':(v>0?'+':v<0?'−':'')+nf2.format(Math.abs(v))+'%';
 const sgn=v=>v==null||isNaN(v)?'—':(v>0?'+':v<0?'−':'')+short(Math.abs(v));
@@ -509,22 +546,30 @@ function renderHero(){
   
   dd('#d1',y);dd('#dR',r);
   $('#dRangeLbl').textContent=S.range?'So với '+RANGES.find(x=>x[0]===S.range)[1]+' trước':'Từ '+(S.snaps[0]?dFmt(S.snaps[0].day):'đầu');
-  const keys=ORDER.filter(k=>k!=='debt'||t.debt);
-  const max=Math.max(...keys.map(k=>t[k]),1);
-  $('#mix').innerHTML=keys.map(k=>
-    `<div class="mixrow"><span>${TYPES[k].label}</span><span class="bar"><i class="${k==='debt'?'neg':LIQUID.includes(k)?'':'nl'}" style="width:${(t[k]/max*100).toFixed(1)}%"></i></span><span class="num">${k==='debt'&&t[k]?'−':''}${short(t[k])}</span></div>`).join('')+
-    `<p class="hint" style="margin:6px 0 0">Xanh: tiền đang chủ động. Xám: tiền nằm ở người khác hoặc đã khoá cho con.</p>`;
+  $('#mix').innerHTML=donutHTML(t);
   $('#ranges').innerHTML=RANGES.map(([d,l])=>`<button type="button" data-r="${d}" aria-pressed="${S.range===d}">${l}</button>`).join('');
   drawChart();
 }
 
+const PAL={crypto:'#F7931A',stock:'#3B82F6',bank:'#3ECF8E',receivable:'#A78BFA',loan:'#F472B6',savings:'#22D3EE',debt:'#F87171'};
+function donutHTML(t){
+  const keys=ORDER.filter(k=>k!=='debt'&&t[k]>0);const tot=keys.reduce((s,k)=>s+t[k],0);
+  if(!tot)return '<p class="hint">Chưa có tài sản để phân bổ.</p>';
+  const r=58,C=2*Math.PI*r,gap=keys.length>1?3:0;let off=0;
+  const segs=keys.map(k=>{const len=t[k]/tot*C;const seg=`<circle class="seg-d" data-k="${k}" r="${r}" cx="80" cy="80" fill="none" stroke="${PAL[k]}" stroke-width="20" stroke-dasharray="${Math.max(0,len-gap).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"><title>${TYPES[k].label}: ${vnd(t[k])} (${nf2.format(t[k]/tot*100)}%)</title></circle>`;off+=len;return seg}).join('');
+  const legend=keys.map(k=>`<li data-k="${k}"><i style="background:${PAL[k]}"></i><span>${TYPES[k].label}</span><b class="num">${nf2.format(t[k]/tot*100)}%</b><span class="num amt">${vnd(t[k])}</span></li>`).join('')+
+    (t.debt?`<li><i style="background:${PAL.debt}"></i><span>Bạn đang nợ</span><b></b><span class="num amt down">−${vnd(t.debt)}</span></li>`:'');
+  return `<div class="donut"><div class="dhead"><span class="ic">${icon('pie')}</span><span class="lbl">Phân bổ tài sản</span></div>
+   <div class="dwrap"><svg viewBox="0 0 160 160" role="img" aria-label="Biểu đồ tròn phân bổ tài sản theo nhóm"><circle r="${r}" cx="80" cy="80" fill="none" stroke="var(--muted)" stroke-width="20"/><g transform="rotate(-90 80 80)">${segs}</g>
+   <text x="80" y="74" text-anchor="middle" font-size="10" fill="currentColor" opacity=".6">Tổng tài sản</text><text x="80" y="92" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">${vnd(tot)}</text></svg></div>
+   <ul class="legend">${legend}</ul><p class="hint" style="margin:8px 6px 0">Dòng tiền chủ động gồm crypto, chứng khoán và ngân hàng.</p></div>`}
 let chartIdx=null;
 function drawChart(){
   const svg=$('#chart');const W=svg.clientWidth||600,H=svg.clientHeight||300;
   const data=snapsInRange();
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   if(data.length<2){svg.innerHTML=`<text x="0" y="${H/2}" fill="currentColor" opacity=".6" font-size="15">Lịch sử sẽ hiện ở đây sau vài ngày ghi nhận.</text>`;return}
-  const pl=8,pr=70,pt=14,pb=26;
+  const pl=4,pr=4,pt=22,pb=26;
   const vals=data.map(d=>d.total),liq=data.map(d=>d.liquid??(d.crypto+d.stock+d.bank));
   let mn=Math.min(...vals,...liq),mx=Math.max(...vals,...liq);
   if(mn===mx){mn-=1;mx+=1}const pad=(mx-mn)*0.08;mn=Math.max(0,mn-pad);mx+=pad;
@@ -534,7 +579,7 @@ function drawChart(){
   const up=vals[vals.length-1]>=vals[0];
   let g='';
   for(let k=0;k<=3;k++){const v=mn+(mx-mn)*k/3,y=Y(v);
-    g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".12"/><text x="${W-pr+8}" y="${y+4}" font-size="12" fill="currentColor" opacity=".6">${esc(short(v))}</text>`}
+    g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".12"/><text x="${pl+2}" y="${y-6}" font-size="11" fill="currentColor" opacity=".7" paint-order="stroke" stroke="var(--card)" stroke-width="3">${esc(short(v))}</text>`}
   const ticks=6;let lastX=-99;
   for(let k=0;k<ticks;k++){const i=Math.round(k*(data.length-1)/(ticks-1));const x=X(i);if(x-lastX<56)continue;lastX=x;
     g+=`<text x="${x}" y="${H-6}" font-size="12" fill="currentColor" opacity=".6" text-anchor="${k===0?'start':k===ticks-1?'end':'middle'}">${esc(dParse(data[i].day).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'}))}</text>`}
@@ -542,24 +587,38 @@ function drawChart(){
   const lx=X(data.length-1);
   svg.innerHTML=g+`<polygon points="${X(0)},${H-pb} ${line(vals)} ${lx},${H-pb}" fill="${col}" opacity=".10"/>`+
     `<polyline points="${line(vals)}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round"/>`+
-    `<polyline points="${line(liq)}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4" opacity=".65"/>`+
-    `<text x="${lx-4}" y="${Y(vals[vals.length-1])-8}" font-size="12" text-anchor="end" fill="currentColor">Tổng tài sản thực</text>`+
-    `<text x="${lx-4}" y="${Y(liq[liq.length-1])-8}" font-size="12" text-anchor="end" fill="currentColor" opacity=".7">Dòng tiền chủ động</text>`+
-    `<line id="cx" y1="${pt}" y2="${H-pb}" stroke="currentColor" opacity="0"/><circle id="cd" r="5" fill="${col}" opacity="0"/>`+
+    `<polyline points="${line(liq)}" fill="none" stroke="var(--fg)" stroke-width="1.6" stroke-dasharray="5 4" opacity=".55"/>`+
+    `<line id="cx" y1="${pt}" y2="${H-pb}" stroke="var(--fg)" stroke-dasharray="3 3" opacity="0"/>`+
+    `<circle id="cd" r="5" fill="${col}" stroke="var(--card)" stroke-width="2" opacity="0"/><circle id="cl" r="4" fill="var(--fg)" stroke="var(--card)" stroke-width="2" opacity="0"/>`+
     `<rect x="0" y="0" width="${W}" height="${H}" fill="transparent" id="hit"/>`;
-  const hit=svg.querySelector('#hit');
+  $('#chartLegend').innerHTML=`<span><i style="background:${col}"></i>Tổng tài sản thực</span><span><i class="dash"></i>Dòng tiền chủ động</span>`;
+  const hit=svg.querySelector('#hit'),tipEl=$('#ctip');
   const show=i=>{chartIdx=i;
-    const d=data[i];const cx=svg.querySelector('#cx');cx.setAttribute('x1',X(i));cx.setAttribute('x2',X(i));cx.setAttribute('opacity','.35');
+    const d=data[i];const cx=svg.querySelector('#cx');cx.setAttribute('x1',X(i));cx.setAttribute('x2',X(i));cx.setAttribute('opacity','.4');
     const c=svg.querySelector('#cd');c.setAttribute('cx',X(i));c.setAttribute('cy',Y(d.total));c.setAttribute('opacity','1');
+    const c2=svg.querySelector('#cl');c2.setAttribute('cx',X(i));c2.setAttribute('cy',Y(liq[i]));c2.setAttribute('opacity','1');
     const p=data[i-1];const ch=p?d.total-p.total:null;
-    $('#tip').innerHTML=`<b>${esc(dFmt(d.day))}</b> · ${esc(vnd(d.total))}`+(ch!=null?` · <span class="${cls(ch)}">${esc(sgn(ch))}</span>`:'')+` · chủ động ${esc(short(liq[i]))}`};
-  const mv=ev=>{const b=svg.getBoundingClientRect();const x=(ev.touches?ev.touches[0].clientX:ev.clientX)-b.left;
+    tipEl.innerHTML=`<div class="tt">${esc(dParse(d.day).toLocaleDateString('vi-VN',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}))}</div>
+      <div class="tr"><i style="background:${col}"></i><span>Tổng tài sản thực</span><b class="num">${esc(vnd(d.total))}</b></div>
+      <div class="tr"><i class="dash"></i><span>Dòng tiền chủ động</span><b class="num">${esc(vnd(liq[i]))}</b></div>
+      ${ch!=null?`<div class="tr sub"><i></i><span>So với lần chốt trước</span><b class="num ${cls(ch)}">${esc(sgn(ch))}</b></div>`:''}`;
+    tipEl.hidden=false;
+    const box=svg.getBoundingClientRect(),host=tipEl.parentElement.getBoundingClientRect();
+    const sx=box.width/W,px=box.left-host.left+X(i)*sx,py=box.top-host.top+Math.min(Y(d.total),Y(liq[i]))*(box.height/H);
+    const tw=tipEl.offsetWidth,th=tipEl.offsetHeight;
+    let left=px+14;if(left+tw>host.width-8)left=px-tw-14;left=Math.max(8,left);
+    let top=Math.max(8,Math.min(py-th/2,host.height-th-8));
+    tipEl.style.transform=`translate(${left}px,${top}px)`;
+    $('#tip').textContent=dFmt(d.day)+': tổng tài sản thực '+vnd(d.total)+', dòng tiền chủ động '+vnd(liq[i])};
+  const hide=()=>{tipEl.hidden=true;['#cx','#cd','#cl'].forEach(s=>svg.querySelector(s)?.setAttribute('opacity','0'))};
+  const mv=ev=>{const b=svg.getBoundingClientRect();const x=((ev.touches?ev.touches[0].clientX:ev.clientX)-b.left)*(W/b.width);
     let i=0,best=1e9;for(let j=0;j<data.length;j++){const dx=Math.abs(X(j)-x);if(dx<best){best=dx;i=j}}show(i)};
-  svg.onkeydown=e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'&&e.key!=='Home'&&e.key!=='End')return;e.preventDefault();
+  svg.onkeydown=e=>{if(e.key==='Escape'){hide();return}if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'&&e.key!=='Home'&&e.key!=='End')return;e.preventDefault();
     let i=chartIdx==null||chartIdx>=data.length?data.length-1:chartIdx;
     i=e.key==='Home'?0:e.key==='End'?data.length-1:Math.max(0,Math.min(data.length-1,i+(e.key==='ArrowLeft'?-1:1)));show(i)};
-  chartIdx=null;
-  hit.addEventListener('mousemove',mv);hit.addEventListener('touchstart',mv,{passive:true});hit.addEventListener('touchmove',mv,{passive:true});
+  svg.onblur=hide;
+  chartIdx=null;tipEl.hidden=true;
+  hit.addEventListener('mousemove',mv);hit.addEventListener('mouseleave',hide);hit.addEventListener('touchstart',mv,{passive:true});hit.addEventListener('touchmove',mv,{passive:true});
 }
 
 function renderView(){
@@ -577,7 +636,7 @@ function renderView(){
   v.querySelectorAll('[data-pk]').forEach(el=>{const k=el.dataset.pk,val=el.textContent;
     if(S.prev[k]!=null&&S.prev[k]!==val)el.classList.add('flash');S.prev[k]=val});
 }
-const kpi=(l,v,sub='',c='')=>`<div><span class="lbl">${l}</span><b class="num ${c}">${v}</b>${sub?`<span class="lbl">${sub}</span>`:''}</div>`;
+const kpi=(l,v,sub='',c='')=>`<div><span class="kh"><span class="ic">${icon(kicon(l))}</span><span class="lbl">${l}</span></span><b class="num ${c}">${v}</b>${sub?`<span class="lbl">${sub}</span>`:''}</div>`;
 function realized(ch){const y=String(new Date().getFullYear());return S.trades.filter(t=>(!ch||t.channel===ch)&&t.side==='sell'&&String(t.day).startsWith(y)).reduce((s,t)=>s+(+t.pnl||0),0)}
 
 function viewOverview(){

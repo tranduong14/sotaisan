@@ -35,7 +35,7 @@ vercel.json           lịch cron, region Singapore
    - `SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY` (chỉ dùng phía máy chủ cho cron)
    - `CRON_SECRET` (chuỗi ngẫu nhiên)
-4. Deploy. Mở link Vercel → **Tạo tài khoản** bằng email + mật khẩu → bắt đầu thêm khoản.
+4. Deploy. Mở link Vercel → đăng nhập bằng email chủ sở hữu. Lần đăng nhập đầu tiên tự tạo tài khoản; mọi email khác bị database từ chối (xem cuối schema.sql).
 
 ### Chạy thử trên máy
 ```

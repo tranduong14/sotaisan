@@ -6,21 +6,32 @@
 <title>Sổ tài sản</title>
 <meta name="claude:search" content="Ứng dụng quản lý tài chính cá nhân: theo dõi crypto, chứng khoán, tiền trong ngân hàng, tiền người khác nợ, khoản cho vay và quỹ tiết kiệm cho con, ghi nhật ký giao dịch mua bán, tính tổng tài sản thực và lưu lịch sử tăng giảm theo ngày. Giao diện dashboard kiểu fintech tối giản, nền navy, điểm nhấn vàng, có sidebar và thanh điều hướng dưới trên điện thoại. Giống một personal finance tracker hay net worth dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#F8FAFC,#0F172A);--card:light-dark(#FFFFFF,#192134);--muted:light-dark(#F1F5F9,#222735);--line:light-dark(#E2E8F0,#334155);
 --fg:light-dark(#0F172A,#F8FAFC);--mute:light-dark(#5B6577,#94A3B8);--pri:#F59E0B;--onpri:#0F172A;--ring:#F59E0B;
 --up:light-dark(#047857,#34D399);--down:light-dark(#B91C1C,#F87171);--slate:light-dark(#94A3B8,#475569);
---r:12px;--sh:light-dark(0 1px 2px rgb(15 23 42/.06),0 1px 0 rgb(0 0 0/.2))}
+--r:12px;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;--ease:cubic-bezier(.16,1,.3,1);--sh:light-dark(0 1px 2px rgb(15 23 42/.06),0 1px 0 rgb(0 0 0/.2))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-h1,h2,h3{line-height:1.15;margin:0;font-weight:600;letter-spacing:-.01em}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:700;letter-spacing:-.03em}
+body{background:
+ radial-gradient(900px 480px at 8% -8%,light-dark(rgb(245 158 11/.10),rgb(245 158 11/.13)),transparent 70%),
+ radial-gradient(800px 520px at 100% 0%,light-dark(rgb(56 189 248/.07),rgb(56 189 248/.08)),transparent 70%),
+ linear-gradient(light-dark(rgb(15 23 42/.035),rgb(148 163 184/.045)) 1px,transparent 1px) 0 0/32px 32px,
+ linear-gradient(90deg,light-dark(rgb(15 23 42/.035),rgb(148 163 184/.045)) 1px,transparent 1px) 0 0/32px 32px,
+ var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.rise{opacity:0;animation:rise .6s var(--ease) forwards;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 button,input,select,textarea{font:inherit;color:inherit}
 button,a,[role=button]{cursor:pointer}
 :focus-visible{outline:2px solid var(--ring);outline-offset:2px}
-.num{font-variant-numeric:tabular-nums}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .up{color:var(--up)}.down{color:var(--down)}.mute{color:var(--mute)}
 svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600;font-size:15px;transition:background .2s,border-color .2s,transform .1s}
@@ -30,7 +41,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .btn[disabled]{opacity:.55;cursor:not-allowed}
 pre,.scroll{overflow-x:auto}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rise{opacity:1}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -38,8 +49,8 @@ pre,.scroll{overflow-x:auto}
 
 <style>
 .shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
-.side{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;padding:20px 14px;gap:6px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;padding:4px 10px 18px}
+.side{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);animation:slideIn .7s var(--ease) both;display:flex;flex-direction:column;padding:20px 14px;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.03em;padding:4px 10px 18px}
 .brand .lg{width:34px;height:34px;border-radius:9px;background:var(--pri);color:var(--onpri);display:grid;place-items:center}
 .brand .lg svg{width:20px;height:20px}
 #tabs{display:flex;flex-direction:column;gap:2px}
@@ -93,25 +104,22 @@ pre,.scroll{overflow-x:auto}
 <section id="auth">
   <form id="authForm">
     <h1 style="font-size:28px">Đăng nhập</h1>
-    <p class="mute" style="margin:0">Dữ liệu được lưu trong Supabase của bạn, chỉ tài khoản của bạn xem được.</p>
+    <p class="mute" style="margin:0">Sổ tài sản riêng. Chỉ tài khoản chủ sở hữu được phép đăng nhập.</p>
     <label class="field">Email<input id="authEmail" type="email" required autocomplete="email"></label>
     <label class="field">Mật khẩu<input id="authPass" type="password" required minlength="6" autocomplete="current-password"></label>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn dark" type="submit">Đăng nhập</button>
-      <button class="btn" type="button" id="btnSignup">Tạo tài khoản</button>
-    </div>
+    <button class="btn dark" type="submit" style="justify-content:center">Đăng nhập</button>
     <p id="authMsg" class="mute" style="margin:0" role="status"></p>
   </form>
 </section>
 
 <main id="app">
 <style>
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
-#hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:16px;margin-bottom:24px}
+.card{background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh),inset 0 1px 0 light-dark(rgb(255 255 255/.8),rgb(255 255 255/.04))}
+#hero{animation:scaleIn .7s var(--ease) both;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:16px;margin-bottom:24px}
 .hl{padding:22px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden}
 .hl::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--pri)}
-.lbl{font-size:13px;color:var(--mute);font-weight:500}
-.big{font-size:clamp(32px,4.2vw,44px);font-weight:700;line-height:1.05;letter-spacing:-.02em;margin-top:4px}
+.lbl{font-size:13px;color:var(--mute);font-weight:300}
+.big{font-size:clamp(30px,4vw,44px);font-weight:600;line-height:1.05;letter-spacing:-.04em;margin-top:6px}
 .big mark{background:none;color:inherit}
 .deltas{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
 .deltas b{display:block;font-size:17px;font-weight:600}
@@ -143,17 +151,17 @@ pre,.scroll{overflow-x:auto}
   <div class="card hr">
     <div class="hh"><h2>Diễn biến tài sản</h2><div class="ranges" id="ranges" role="group" aria-label="Khoảng thời gian"></div></div>
     <svg id="chart" role="img" tabindex="0" aria-label="Biểu đồ tổng tài sản thực theo ngày. Dùng phím mũi tên trái phải để xem từng mốc."></svg>
-    <div class="tip num mute" id="tip" aria-live="polite">Rê chuột, chạm hoặc dùng phím mũi tên để xem từng mốc</div>
+    <div class="tip mute" id="tip" aria-live="polite">Rê chuột, chạm hoặc dùng phím mũi tên để xem từng mốc</div>
   </div>
 </section>
 
 <style>
 .vhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.vhead h2{font-size:clamp(22px,2.6vw,28px);margin-right:auto}
+.vhead h2{font-size:clamp(26px,3vw,34px);margin-right:auto;font-weight:700}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:20px}
 @media(max-width:600px){.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpis>div{padding:12px}.kpis b{font-size:17px}.vhead .btn{flex:1;justify-content:center}}
 .kpis>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}
-.kpis b{display:block;font-size:22px;line-height:1.25;font-weight:600;margin:2px 0}
+.kpis b{display:block;font-size:21px;line-height:1.25;font-weight:600;margin:4px 0 2px}
 .tbl{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:4px 16px;box-shadow:var(--sh)}
 table{width:100%;border-collapse:collapse}
 th{font-size:12px;color:var(--mute);font-weight:500;text-align:right;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -173,7 +181,7 @@ td.act{white-space:nowrap;width:1%}
 .cards .ct{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;font-weight:500}
 .cards .ct span.ic{width:28px;height:28px;border-radius:8px;background:var(--muted);display:grid;place-items:center;color:var(--fg)}
 .cards .ct svg.i{width:16px;height:16px}
-.cards b{font-size:22px;font-weight:600}
+.cards b{font-size:21px;font-weight:600}
 .logs{list-style:none;padding:4px 16px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
 .logs li{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
 .logs li:last-child{border:0}
@@ -509,6 +517,7 @@ function renderView(){
   if(S.tab==='overview'||S.tab==='history')drawChart();
   const v=$('#view');
   v.innerHTML=S.tab==='overview'?viewOverview():S.tab==='history'?viewHistory():S.tab==='trades'?viewTrades():S.tab==='savings'?viewSavings():viewType(S.tab);
+  if(S.animTab!==S.tab){S.animTab=S.tab;let n=0;v.querySelectorAll('.vhead,.kpis>div,.cards>button,.tbl,.plan,.logs,.empty,h3.sec').forEach(el=>{el.classList.add('rise');el.style.setProperty('--i',Math.min(n++,12))})}
   v.querySelectorAll('[data-pk]').forEach(el=>{const k=el.dataset.pk,val=el.textContent;
     if(S.prev[k]!=null&&S.prev[k]!==val)el.classList.add('flash');S.prev[k]=val});
 }
@@ -841,14 +850,15 @@ $('#dlgMore').addEventListener('click',e=>{if(e.target.id==='dlgMore')e.target.c
 const ro=new ResizeObserver(()=>drawChart());ro.observe($('#chart'));
 
 /* ---------- auth ---------- */
-let signup=false;
-$('#btnSignup').addEventListener('click',()=>{signup=true;$('#authForm').requestSubmit()});
-$('#authForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#authMsg');m.textContent='Đang xử lý…';
+$('#authForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#authMsg');m.textContent='Đang đăng nhập…';
   const email=$('#authEmail').value.trim(),password=$('#authPass').value;
-  const r=signup?await S.sb.auth.signUp({email,password}):await S.sb.auth.signInWithPassword({email,password});
-  const was=signup;signup=false;
-  if(r.error){m.textContent=r.error.message;return}
-  if(was&&!r.data.session){m.textContent='Đã tạo tài khoản. Kiểm tra email để xác nhận rồi đăng nhập.';return}
+  let r=await S.sb.auth.signInWithPassword({email,password});
+  if(r.error&&/invalid login credentials/i.test(r.error.message)){
+    // Lần đầu: tài khoản chủ sở hữu chưa tồn tại thì tạo (database chỉ cho phép đúng email của chủ)
+    const su=await S.sb.auth.signUp({email,password});
+    if(!su.error)r=su.data.session?{data:su.data,error:null}:await S.sb.auth.signInWithPassword({email,password});
+  }
+  if(r.error||!r.data?.session){m.textContent='Sai email hoặc mật khẩu.';return}
   location.reload()});
 
 /* ---------- boot ---------- */

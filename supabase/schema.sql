@@ -94,3 +94,19 @@ create policy "own logs" on public.logs
 drop policy if exists "own trades" on public.trades;
 create policy "own trades" on public.trades
   for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+-- Chỉ chủ sở hữu được tạo tài khoản (tắt đăng ký với mọi email khác)
+create schema if not exists private;
+create or replace function private.only_owner_signup()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if lower(new.email) <> 'tranduong230300@gmail.com' then
+    raise exception 'Đăng ký tài khoản mới đã bị tắt';
+  end if;
+  if new.email_confirmed_at is null then new.email_confirmed_at := now(); end if;
+  return new;
+end; $$;
+revoke all on function private.only_owner_signup() from public, anon, authenticated;
+drop trigger if exists only_owner_signup on auth.users;
+create trigger only_owner_signup before insert on auth.users
+  for each row execute function private.only_owner_signup();

@@ -81,16 +81,16 @@ alter table public.trades    enable row level security;
 
 drop policy if exists "own assets" on public.assets;
 create policy "own assets" on public.assets
-  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+  for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
 drop policy if exists "own snapshots" on public.snapshots;
 create policy "own snapshots" on public.snapshots
-  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+  for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
 drop policy if exists "own logs" on public.logs;
 create policy "own logs" on public.logs
-  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+  for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
 drop policy if exists "own trades" on public.trades;
 create policy "own trades" on public.trades
-  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+  for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));

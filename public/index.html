@@ -64,18 +64,27 @@ pre,.scroll{overflow-x:auto}
 .brand .lg{width:34px;height:34px;border-radius:9px;background:var(--pri);color:var(--onpri);display:grid;place-items:center;box-shadow:0 0 0 1px rgb(62 207 142/.4),0 0 18px rgb(62 207 142/.35)}
 .brand .lg svg{width:20px;height:20px}
 #tabs{display:flex;flex-direction:column;gap:2px;overflow-y:auto;margin:0 -6px;padding:0 6px;flex:1;min-height:0}
-.ngrp{margin-top:10px}
-.nhead{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:30px;padding:0 12px;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);opacity:.85;border-radius:6px}
-.nhead:hover{color:var(--fg)}.nhead:focus-visible{outline:2px solid var(--ring)}
-.nhead .chev{width:14px;height:14px;transition:transform .2s var(--ease)}
+.ngrp{margin-top:2px}
+#tabs a.ntop,.nhead{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:9px;font-size:15px;font-weight:600;color:var(--fg);text-decoration:none}
+.nhead{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border-radius:9px;font-size:15px;font-weight:600;color:var(--fg);transition:background .2s}
+.nhead:hover{background:var(--muted)}.nhead:focus-visible{outline:2px solid var(--ring)}
+.nhead span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nhead svg.i:first-child{color:var(--mute)}
+.ngrp.act>.nhead svg.i:first-child{color:var(--pri)}
+.nhead .ncount{font-style:normal;font-size:11px;font-weight:600;color:var(--mute);background:var(--muted);border-radius:999px;padding:1px 7px;display:none}
+.ngrp.closed .ncount{display:inline-block}
+.nhead .chev{width:16px;height:16px;color:var(--mute);transition:transform .2s var(--ease)}
 .ngrp.closed .chev{transform:rotate(-90deg)}.ngrp.closed .nitems{display:none}
-.nitems{display:flex;flex-direction:column;gap:2px}
-.more .ngrp{margin-top:4px}.more .nhead{cursor:default;padding:8px 14px 2px;min-height:0}
+.nitems{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px 21px;padding-left:12px;border-left:1px solid var(--line)}
+#tabs .nitems a{min-height:38px;padding:0 10px;font-size:14.5px;font-weight:500}
+#tabs a[aria-current=page]{background:var(--muted);color:var(--fg)}
+#tabs .nitems a[aria-current=page]{color:var(--pri);background:color-mix(in srgb,var(--pri) 10%,transparent)}
+#tabs a.ntop[aria-current=page] svg{color:var(--pri)}
+.more .ngrp{margin-top:6px}.more .nhead{cursor:default;min-height:36px;padding:0 14px;font-size:13px;color:var(--mute)}.more .nhead:hover{background:none}.more .nitems{margin:0 0 4px 22px;padding-left:10px}
 .more .nitems a,.more .nitems button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:10px;font-weight:500}
 #tabs a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:500;transition:background .2s,color .2s}
 #tabs a:hover{background:var(--muted);color:var(--fg)}
 #tabs a[aria-current=page]{background:var(--muted);color:var(--fg)}
-#tabs a[aria-current=page] svg{color:var(--pri)}
+
 .side .foot{margin-top:auto;display:grid;gap:10px;padding:10px 4px 0;border-top:1px solid var(--line)}
 .chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--slate)}
@@ -610,19 +619,20 @@ let rq=0;function queueRender(){if(rq)return;rq=setTimeout(()=>{rq=0;priceRender
 function priceRender(){renderHero();if(['overview','crypto','stock'].includes(S.tab))renderView()}
 function render(){renderHero();renderView()}
 const NAV_GROUPS=[
-  {id:'cash',label:'Dòng tiền',items:['cashflow','bank']},
-  {id:'invest',label:'Đầu tư',items:['crypto','stock','trades']},
-  {id:'debt',label:'Cho vay & nợ',items:['receivable','loan','debt']},
-  {id:'goals',label:'Quỹ & mục tiêu',items:['savings']},
-  {id:'report',label:'Báo cáo',items:['history']}];
+  {id:'cash',label:'Dòng tiền',ic:'wallet',items:['cashflow','bank']},
+  {id:'invest',label:'Đầu tư',ic:'stock',items:['crypto','stock','trades']},
+  {id:'debt',label:'Cho vay & nợ',ic:'loan',items:['receivable','loan','debt']},
+  {id:'goals',label:'Quỹ & mục tiêu',ic:'savings',items:['savings']},
+  {id:'report',label:'Báo cáo',ic:'history',items:['history']}];
 const navCollapsed=()=>{try{return JSON.parse(localStorage.getItem('sts.nav')||'{}')}catch{return {}}};
 function navHTML(tl,cur,more){
   const lab=Object.fromEntries(tl);const col=more?{}:navCollapsed();
-  const link=k=>`<a href="#${k}" ${cur(k)}>${icon(k)}<span>${lab[k]}</span></a>`;
-  let h=more?'':link('overview');
+  const link=k=>`<a href="#${k}" ${cur(k)}>${more?icon(k):''}<span>${lab[k]}</span></a>`;
+  let h=more?'':`<a class="ntop" href="#overview" ${cur('overview')}>${icon('overview')}<span>Tổng quan</span></a>`;
   for(const g of NAV_GROUPS){const its=g.items.filter(k=>lab[k]&&(!more||!more.includes(k)));if(!its.length)continue;
     const active=its.includes(S.tab),closed=!more&&col[g.id]&&!active;
-    h+=`<div class="ngrp${closed?' closed':''}">${more?`<div class="nhead">${g.label}</div>`:`<button type="button" class="nhead" data-navgrp="${g.id}" aria-expanded="${!closed}">${g.label}<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`}<div class="nitems">${its.map(link).join('')}</div></div>`}
+    h+=`<div class="ngrp${closed?' closed':''}${active?' act':''}">${more?`<div class="nhead">${icon(g.ic)}<span>${g.label}</span></div>`
+      :`<button type="button" class="nhead" data-navgrp="${g.id}" aria-expanded="${!closed}">${icon(g.ic)}<span>${g.label}</span><em class="ncount">${its.length}</em><svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`}<div class="nitems">${its.map(link).join('')}</div></div>`}
   return h}
 function tabList(){const t=[['overview','Tổng quan'],['cashflow','Thu chi'],['crypto','Crypto'],['stock','Chứng khoán'],['bank','Ngân hàng'],['receivable','Tiền nợ'],['loan','Cho vay'],['savings','Quỹ cho con']];
   if(S.assets.some(a=>a.type==='debt')||S.tab==='debt')t.push(['debt','Bạn đang nợ']);

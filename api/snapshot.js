@@ -26,8 +26,10 @@ module.exports = async (req, res) => {
 
   const byUser = {};
   for (const a of assets) {
-    const t = (byUser[a.user_id] ||= { crypto: 0, stock: 0, bank: 0, receivable: 0, loan: 0, savings: 0, debt: 0 });
-    t[a.type] += valueOf(a, prices);
+    const t = (byUser[a.user_id] ||= { crypto: 0, stock: 0, bank: 0, receivable: 0, loan: 0, savings: 0, debt: 0, stock_value: 0 });
+    const v = valueOf(a, prices);
+    t[a.type] += v;
+    if (a.type === 'stock' && a.symbol) t.stock_value += v;
   }
   const day = vnDay();
   const rows = Object.entries(byUser).map(([user_id, t]) => ({
@@ -41,6 +43,7 @@ module.exports = async (req, res) => {
     receivable: Math.round(t.receivable),
     savings: Math.round(t.savings),
     liquid: Math.round(t.crypto + t.stock + t.bank),
+    stock_value: Math.round(t.stock_value),
     total: Math.round(t.crypto + t.stock + t.bank + t.receivable + t.loan - t.debt), // quỹ cho con chỉ theo dõi
     usd_vnd: prices.usdVnd,
   }));

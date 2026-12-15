@@ -56,11 +56,19 @@ pre,.scroll{overflow-x:auto}
 
 <style>
 .shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
-.side{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);animation:slideIn .7s var(--ease) both;display:flex;flex-direction:column;padding:20px 14px;gap:6px}
+.side{position:sticky;top:0;height:100vh;overflow:hidden;border-right:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);animation:slideIn .7s var(--ease) both;display:flex;flex-direction:column;padding:20px 14px;gap:6px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.03em;padding:4px 10px 18px}
 .brand .lg{width:34px;height:34px;border-radius:9px;background:var(--pri);color:var(--onpri);display:grid;place-items:center;box-shadow:0 0 0 1px rgb(62 207 142/.4),0 0 18px rgb(62 207 142/.35)}
 .brand .lg svg{width:20px;height:20px}
-#tabs{display:flex;flex-direction:column;gap:2px}
+#tabs{display:flex;flex-direction:column;gap:2px;overflow-y:auto;margin:0 -6px;padding:0 6px;flex:1;min-height:0}
+.ngrp{margin-top:10px}
+.nhead{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:30px;padding:0 12px;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);opacity:.85;border-radius:6px}
+.nhead:hover{color:var(--fg)}.nhead:focus-visible{outline:2px solid var(--ring)}
+.nhead .chev{width:14px;height:14px;transition:transform .2s var(--ease)}
+.ngrp.closed .chev{transform:rotate(-90deg)}.ngrp.closed .nitems{display:none}
+.nitems{display:flex;flex-direction:column;gap:2px}
+.more .ngrp{margin-top:4px}.more .nhead{cursor:default;padding:8px 14px 2px;min-height:0}
+.more .nitems a,.more .nitems button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:10px;font-weight:500}
 #tabs a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:500;transition:background .2s,color .2s}
 #tabs a:hover{background:var(--muted);color:var(--fg)}
 #tabs a[aria-current=page]{background:var(--muted);color:var(--fg)}
@@ -598,6 +606,21 @@ function setLive(on,msg){
 let rq=0;function queueRender(){if(rq)return;rq=setTimeout(()=>{rq=0;priceRender();setLive(true)},1000)}
 function priceRender(){renderHero();if(['overview','crypto','stock'].includes(S.tab))renderView()}
 function render(){renderHero();renderView()}
+const NAV_GROUPS=[
+  {id:'cash',label:'Dòng tiền',items:['cashflow','bank']},
+  {id:'invest',label:'Đầu tư',items:['crypto','stock','trades']},
+  {id:'debt',label:'Cho vay & nợ',items:['receivable','loan','debt']},
+  {id:'goals',label:'Quỹ & mục tiêu',items:['savings']},
+  {id:'report',label:'Báo cáo',items:['history']}];
+const navCollapsed=()=>{try{return JSON.parse(localStorage.getItem('sts.nav')||'{}')}catch{return {}}};
+function navHTML(tl,cur,more){
+  const lab=Object.fromEntries(tl);const col=more?{}:navCollapsed();
+  const link=k=>`<a href="#${k}" ${cur(k)}>${icon(k)}<span>${lab[k]}</span></a>`;
+  let h=more?'':link('overview');
+  for(const g of NAV_GROUPS){const its=g.items.filter(k=>lab[k]&&(!more||!more.includes(k)));if(!its.length)continue;
+    const active=its.includes(S.tab),closed=!more&&col[g.id]&&!active;
+    h+=`<div class="ngrp${closed?' closed':''}">${more?`<div class="nhead">${g.label}</div>`:`<button type="button" class="nhead" data-navgrp="${g.id}" aria-expanded="${!closed}">${g.label}<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`}<div class="nitems">${its.map(link).join('')}</div></div>`}
+  return h}
 function tabList(){const t=[['overview','Tổng quan'],['cashflow','Thu chi'],['crypto','Crypto'],['stock','Chứng khoán'],['bank','Ngân hàng'],['receivable','Tiền nợ'],['loan','Cho vay'],['savings','Quỹ cho con']];
   if(S.assets.some(a=>a.type==='debt')||S.tab==='debt')t.push(['debt','Bạn đang nợ']);
   t.push(['trades','Giao dịch'],['history','Lịch sử']);return t}
@@ -742,11 +765,11 @@ function drawChart(){
 
 function renderView(){
   const tl=tabList(),cur=k=>S.tab===k?'aria-current="page"':'';
-  $('#tabs').innerHTML=tl.map(([k,l])=>`<a href="#${k}" ${cur(k)}>${icon(k)}<span>${l}</span></a>`).join('');
+  $('#tabs').innerHTML=navHTML(tl,cur,null);
   const main=['overview','cashflow','crypto','stock'];const inMore=!main.includes(S.tab);
   $('#bnav').innerHTML=main.map(k=>`<a href="#${k}" ${cur(k)}>${icon(k)}<span>${tl.find(t=>t[0]===k)[1]}</span></a>`).join('')+
     `<button type="button" id="btnMoreNav" ${inMore?'aria-current="page"':''} aria-haspopup="dialog">${icon('more')}<span>${inMore?esc(tl.find(t=>t[0]===S.tab)?.[1]||'Khác'):'Khác'}</span></button>`;
-  $('#moreList').innerHTML=tl.filter(([k])=>!main.includes(k)).map(([k,l])=>`<a href="#${k}" ${cur(k)}>${icon(k)}${l}</a>`).join('')+`<button type="button" id="btnSettings3">${icon('settings')}Cài đặt</button>`;
+  $('#moreList').innerHTML=navHTML(tl,cur,main)+`<div class="ngrp"><div class="nhead">Hệ thống</div><div class="nitems"><button type="button" id="btnSettings3">${icon('settings')}<span>Cài đặt</span></button></div></div>`;
   $('#hero').style.display=(S.tab==='overview'||S.tab==='history')?'':'none';
   if(S.tab==='overview'||S.tab==='history')drawChart();
   const v=$('#view');
@@ -1360,6 +1383,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.edit){openEdit(null,t.dataset.edit);return}
   if(t.dataset.trade!=null){openTrade(t.dataset.trade||(S.tab==='crypto'?'crypto':'stock'));return}
   if(t.dataset.contrib){contrib(t.dataset.contrib);return}
+  if(t.dataset.navgrp){const c=navCollapsed();c[t.dataset.navgrp]=!c[t.dataset.navgrp];try{localStorage.setItem('sts.nav',JSON.stringify(c))}catch{};t.closest('.ngrp').classList.toggle('closed',!!c[t.dataset.navgrp]);t.setAttribute('aria-expanded',!c[t.dataset.navgrp]);return}
   if(t.dataset.cash){openCash(t.dataset.cash);return}
   if(t.dataset.cf){openCf(t.dataset.cf);return}
   if(t.dataset.cfedit){openCf(null,t.dataset.cfedit);return}

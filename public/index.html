@@ -131,6 +131,7 @@ pre,.scroll{overflow-x:auto}
   <nav id="tabs"></nav>
   <div class="foot">
     <span class="chip"><span class="dot" id="liveDot"></span><span id="liveTxt">Đang tải…</span></span>
+    <button class="btn" type="button" data-priv aria-pressed="false"><svg class="i" viewBox="0 0 24 24"></svg><span>Ẩn số dư</span></button>
     <button class="btn" id="btnSettings" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg>Cài đặt</button>
   </div>
 </aside>
@@ -139,6 +140,7 @@ pre,.scroll{overflow-x:auto}
 <header class="top">
   <div class="brand"><span class="lg"><svg class="i" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>Sổ tài sản</div>
   <span class="chip"><span class="dot" id="liveDot2"></span><span id="liveTxt2"></span></span>
+  <button class="iconbtn" type="button" data-priv aria-label="Ẩn hoặc hiện số dư"><svg class="i" viewBox="0 0 24 24"></svg></button>
   <button class="iconbtn" id="btnSettings2" type="button" aria-label="Cài đặt"><svg class="i" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg></button>
 </header>
 
@@ -368,7 +370,8 @@ dialog .row .btn{min-height:44px;min-width:96px;justify-content:center}
 .cfday{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
 .cfdh{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;font-size:13px;background:color-mix(in srgb,var(--muted) 55%,transparent);border-bottom:1px solid var(--line)}
 .cfdh b{font-weight:600;text-transform:capitalize}
-.linkbtn{all:unset;cursor:pointer;color:var(--pri);font-size:13px;font-weight:500;padding:4px 2px}.linkbtn:hover{text-decoration:underline}.linkbtn:focus-visible{outline:2px solid var(--ring);border-radius:4px}
+.lkset{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}.lkset h4{margin:0;font-size:15px}
+.linkbtn{all:unset;cursor:pointer;color:var(--pri);font-size:13px;font-weight:500;padding:4px 2px;display:inline-flex;align-items:center;gap:6px;align-self:flex-start;line-height:1.2}.linkbtn .i{width:16px;height:16px;flex:none}.linkbtn:hover{text-decoration:underline}.linkbtn:focus-visible{outline:2px solid var(--ring);border-radius:4px}
 .mla{margin-left:auto}
 .cfquick{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:6px 6px 6px 12px;margin-bottom:8px}
 .cfquick:focus-within{border-color:color-mix(in srgb,var(--pri) 60%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 18%,transparent)}
@@ -395,15 +398,15 @@ dialog .row .btn{min-height:44px;min-width:96px;justify-content:center}
 .rok{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--up)}.rok .i{width:14px;height:14px}
 .rlist.mgr{margin:4px 0}
 .gexp{margin:-4px 0 12px;font-size:12.5px}
-.duo.gduo{grid-template-columns:1fr}
+.duo.gduo{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:1100px){.duo.gduo{grid-template-columns:1fr}}
 .gsec{display:flex;flex-direction:column;gap:8px}.gsub{margin-left:auto;font-size:12px}
 .glist{list-style:none;margin:0;padding:0;display:grid}
-.glot{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.glot:last-child{border-bottom:0}.glot.off{opacity:.7}
+.glot{display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:'ic mid val' '. act act';column-gap:12px;row-gap:10px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}.glot .gic{grid-area:ic}.glot .gmid{grid-area:mid}.glot .gval{grid-area:val}.glot .gact{grid-area:act}.glot:last-child{border-bottom:0}.glot.off{opacity:.7}
 .gic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,#F5B301 22%,var(--card));color:#B7860B}.gic .i{width:17px;height:17px}
 .gmid{display:grid;min-width:0;gap:2px}.gmid b{font-weight:600;font-size:14px}.gmid small{color:var(--mute);font-size:12px}.gmid .gnote{font-style:italic}
-.gval{display:grid;justify-items:end;gap:2px}.gval small{font-size:12px}
-.gact{display:flex;gap:6px}
-@media(max-width:760px){.glot{grid-template-columns:32px minmax(0,1fr) auto}.gact{grid-column:2/-1}}
+.gval{display:grid;justify-items:end;gap:2px;padding-top:1px}.gval b{font-size:16px;font-weight:600}.gval small{font-size:12px}
+.gact{display:flex;gap:8px}.gact .btn.sm{min-height:32px;padding:0 12px;font-size:13px}
+
 .cfbarsw{margin-left:auto;gap:4px}.cfbarsw button{padding:4px 10px;font-size:12px;min-height:0}
 .cfdh>.num{display:inline-flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 16px}
 .cfdayhint{margin:-6px 0 12px;font-size:12.5px;color:var(--mute)}.cfdayhint b{color:var(--fg,inherit);font-weight:600}.cfdayhint .up{font-weight:600}
@@ -483,6 +486,10 @@ const TYPES={
   debt:{label:'Bạn đang nợ',one:'khoản bạn nợ'}
 };
 const IC={
+ lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ finger:'<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>',
+ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ eyeoff:'<path d="M9.9 4.2A10 10 0 0 1 12 4c6.4 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6C3.8 8.4 2 12 2 12s3.6 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"/><path d="m2 2 20 20"/>',
  gold:'<path d="M3 20h18l-2.4-6H5.4z"/><path d="M7.5 14 9 9h6l1.5 5"/><path d="M12 3v2M7 4.5l1 1.5M17 4.5 16 6"/>',
  overview:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
  crypto:'<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
@@ -1954,6 +1961,7 @@ function openSettings(){
   const modeTxt={demo:'Bản xem trước: số liệu lấy từ sheet Tài chính 2026, giá cố định theo sheet, không lưu thay đổi. Triển khai lên Vercel để có giá trực tiếp và lưu dữ liệu.',local:'Đang chạy trên máy chủ nhưng chưa cấu hình Supabase: dữ liệu chỉ lưu trong trình duyệt này.',cloud:'Đã kết nối Supabase'+(S.user?' · '+S.user.email:'')+'. Dữ liệu đồng bộ giữa các thiết bị.'}[S.mode];
   $('#frmSet').innerHTML=`<h3>Cài đặt</h3><p class="mute" style="margin:0">${esc(modeTxt)}</p>
    <div class="g2">${F('usdVnd','Tỷ giá USDT/VND (để trống = theo thị trường)','number',S.set.usdVnd)}${F('cfStart','Sổ thu chi bắt đầu từ ngày','date',cfStart())}${F('interval','Làm mới giá chứng khoán mỗi (giây)','number',S.set.interval,'min="5"')}</div>
+   ${lockSettingsHTML()}
    <label class="field">Nhập dữ liệu (file JSON, VD: tai-chinh-2026.json)<input type="file" id="f_file" accept=".json,application/json"></label>
    <label class="field">…hoặc dán JSON<textarea id="f_json" rows="3"></textarea></label>
    <div class="row"><button class="btn sm" type="button" id="btnImport">Nhập</button><button class="btn sm" type="button" id="btnExport">Sao chép bản sao lưu</button>${S.mode==='cloud'?'<button class="btn sm" type="button" id="btnLogout">Đăng xuất</button>':''}</div>
@@ -2032,6 +2040,9 @@ document.addEventListener('click',e=>{
   if(t.id==='btnLogout'){S.sb.auth.signOut().then(()=>location.reload())}
 });
 $('#frm').addEventListener('submit',submitEdit);
+document.addEventListener('click',e=>{if(e.target.closest('[data-priv]'))privToggle()});
+$('#frmSet').addEventListener('click',e=>{const b=e.target.closest('[data-lkact]');if(b){e.preventDefault();lockSetAction(b.dataset.lkact)}});
+$('#frmSet').addEventListener('change',e=>{if(e.target.dataset.lkopt)lockSetOpt(e.target)});
 document.addEventListener('input',e=>{if(e.target.id==='cfQuick')cfQuickPreview()});
 document.addEventListener('submit',e=>{if(e.target.id==='cfQuickForm'){e.preventDefault();cfQuickGo(false)}});
 $('#frm').addEventListener('input',e=>{if(e.target.classList?.contains('money'))maskMoney(e.target);tradeCalc();cashCalc();cfCalc();budCalc();goldCalc();if(e.target.id==='f_note')cfDetectDay();if(e.target.id==='f_day'&&$('#frm').dataset.mode==='cf'){$('#frm').dataset.dayManual='1';const h=$('#cfDayHint');if(h)h.textContent='Đã chọn ngày thủ công.'}if(e.target.id==='f_category')$('#frm').querySelectorAll('.catchip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.cfcat===e.target.value))});
@@ -2065,7 +2076,137 @@ $('#authForm').addEventListener('submit',async e=>{e.preventDefault();const m=$(
 
 /* ---------- boot ---------- */
 const withTimeout=(p,ms,msg)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg)),ms))]);
+/* ================= KHOÁ ỨNG DỤNG ================= */
+const LK='sts.lock',LA='sts.lastActive';
+const lockCfg=()=>{try{return JSON.parse(localStorage.getItem(LK))||{}}catch{return {}}};
+const lockSave=c=>{try{localStorage.setItem(LK,JSON.stringify(c))}catch{}};
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function pinHash(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);return b64u(await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64u(salt),iterations:150000,hash:'SHA-256'},k,256))}
+const lockOn=()=>!!lockCfg().hash;
+const bioOK=async()=>{try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch{return false}};
+let LOCKED=false,lastAct=Date.now(),hiddenAt=0,pinBuf='',lkMode='unlock',lkFirst=null,lkAfter=null,lkBusy=false;
+const LKDLG=document.createElement('dialog');LKDLG.id='dlgLock';document.body.appendChild(LKDLG);
+LKDLG.addEventListener('cancel',e=>{if(lkMode==='unlock')e.preventDefault()});
+const lkStyle=document.createElement('style');lkStyle.textContent=`
+#dlgLock{inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--fg)}
+#dlgLock::backdrop{background:var(--bg)}
+#dlgLock .lkbox{min-height:100%;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}
+#dlgLock .lkic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--pri) 16%,var(--card));color:var(--pri)}
+#dlgLock .lkic .i{width:26px;height:26px}
+#dlgLock h2{margin:4px 0 0;font-size:22px}#dlgLock .lkmsg{margin:0;min-height:20px;font-size:14px;color:var(--mute)}#dlgLock .lkmsg.err{color:var(--down)}
+#dlgLock .lkdots{display:flex;gap:14px;margin:8px 0 6px}#dlgLock .lkdots i{width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,var(--fg) 45%,transparent)}#dlgLock .lkdots i.on{background:var(--pri);border-color:var(--pri)}
+#dlgLock .lkdots.shake{animation:lkshake .35s}@keyframes lkshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#dlgLock .lkpad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+#dlgLock .lkpad button{all:unset;box-sizing:border-box;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:500;background:var(--card);border:1px solid var(--line);cursor:pointer;user-select:none}
+#dlgLock .lkpad button:active{transform:scale(.95);background:var(--muted)}#dlgLock .lkpad button:focus-visible{outline:2px solid var(--ring)}
+#dlgLock .lkpad button.ghost{background:transparent;border-color:transparent;font-size:14px;color:var(--mute)}#dlgLock .lkpad button .i{width:26px;height:26px}
+#dlgLock .lkfoot{display:flex;gap:18px;margin-top:8px}
+body.locked .shell,body.veil .shell{visibility:hidden}
+body.privacy .num,body.privacy #netWorth,body.privacy .big,body.privacy .cfamt,body.privacy .gval b,body.privacy .bline .num,body.privacy .dwrap text,body.privacy .schart text,body.privacy .qchip b,body.privacy .up,body.privacy .down,body.privacy .amt,body.privacy .cards b,body.privacy .kpis b{filter:blur(8px);transition:filter .15s}
+`;document.head.appendChild(lkStyle);
+const LK_TITLE={unlock:'Nhập mã PIN',set1:'Đặt mã PIN mới',set2:'Nhập lại mã PIN',verify:'Nhập mã PIN hiện tại'};
+async function lkRender(msg='',err=false){
+  const c=lockCfg();const bio=lkMode==='unlock'&&c.cred&&await bioOK();
+  LKDLG.innerHTML=`<div class="lkbox"><div class="lkic">${icon('lock')}</div><h2>${LK_TITLE[lkMode]}</h2><p class="lkmsg ${err?'err':''}" id="lkMsg">${esc(msg||(lkMode==='unlock'?'Sổ tài sản đang khoá':lkMode==='set1'?'6 chữ số, dùng để mở app trên thiết bị này':''))}</p>
+    <div class="lkdots" id="lkDots">${Array.from({length:6},(_,i)=>`<i class="${i<pinBuf.length?'on':''}"></i>`).join('')}</div>
+    <div class="lkpad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-lk="${n}">${n}</button>`).join('')}
+      ${bio?`<button type="button" class="ghost" data-lkbio="1" aria-label="Mở bằng Face ID / Touch ID">${icon('finger')}</button>`:'<span></span>'}<button type="button" data-lk="0">0</button><button type="button" class="ghost" data-lkdel="1" aria-label="Xoá">⌫</button></div>
+    <div class="lkfoot">${lkMode==='unlock'?(S.mode==='cloud'?'<button type="button" class="linkbtn" data-lkforgot="1">Quên PIN? Đăng xuất</button>':''):'<button type="button" class="linkbtn" data-lkcancel="1">Huỷ</button>'}</div></div>`;
+}
+function lkDots(){const d=LKDLG.querySelector('#lkDots');if(d)d.querySelectorAll('i').forEach((x,i)=>x.classList.toggle('on',i<pinBuf.length))}
+function lkMsg(t,err){const m=LKDLG.querySelector('#lkMsg');if(m){m.textContent=t;m.classList.toggle('err',!!err)}}
+function lkShake(){const d=LKDLG.querySelector('#lkDots');if(d){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}}
+function lkOpen(mode,after){
+  lkMode=mode;lkAfter=after||null;pinBuf='';lkFirst=null;
+  for(const d of ['#dlg','#dlgSet','#dlgMore'])if($(d)?.open)$(d).close();
+  lkRender();if(!LKDLG.open)LKDLG.showModal();
+}
+function lockNow(){
+  if(!lockOn()||LOCKED)return;LOCKED=true;document.body.classList.add('locked');lkOpen('unlock');
+  const c=lockCfg();if(c.cred&&document.visibilityState==='visible')setTimeout(()=>{if(LOCKED&&lkMode==='unlock')lkBio(true)},350);
+}
+function lkDone(){
+  LOCKED=false;pinBuf='';document.body.classList.remove('locked');LKDLG.close();lastAct=Date.now();try{localStorage.setItem(LA,String(Date.now()))}catch{}
+  const c=lockCfg();c.fails=0;c.until=0;lockSave(c);
+}
+async function lkSubmit(){
+  if(lkBusy)return;lkBusy=true;const pin=pinBuf;
+  try{const c=lockCfg();
+    if(lkMode==='set1'){lkFirst=pin;pinBuf='';lkMode='set2';await lkRender();return}
+    if(lkMode==='set2'){if(pin!==lkFirst){lkMode='set1';pinBuf='';lkFirst=null;await lkRender('Hai lần nhập không khớp, đặt lại nhé.',true);lkShake();return}
+      const salt=b64u(rnd(16));c.salt=salt;c.hash=await pinHash(pin,salt);c.idle=c.idle||5;c.away=c.away??1;c.fails=0;lockSave(c);LKDLG.close();pinBuf='';
+      const a=lkAfter;lkAfter=null;ok('Đã bật khoá bằng mã PIN.');if(a)a();return}
+    if(Date.now()<(c.until||0)){pinBuf='';lkDots();lkMsg('Thử lại sau '+Math.ceil((c.until-Date.now())/1000)+' giây.',true);return}
+    const good=(await pinHash(pin,c.salt))===c.hash;
+    if(good){if(lkMode==='unlock')lkDone();else{LKDLG.close();pinBuf='';const a=lkAfter;lkAfter=null;if(a)a()}return}
+    c.fails=(c.fails||0)+1;pinBuf='';lkShake();lkDots();
+    if(c.fails>=10&&S.mode==='cloud'){lockSave({...c,fails:0,until:0});lkMsg('Sai quá nhiều lần, đang đăng xuất…',true);await S.sb.auth.signOut();localStorage.removeItem(LK);location.reload();return}
+    if(c.fails>=5){c.until=Date.now()+30000*2**(c.fails-5);lkMsg('Sai '+c.fails+' lần. Thử lại sau '+Math.round((c.until-Date.now())/1000)+' giây.',true)}
+    else lkMsg('Sai mã PIN ('+c.fails+'/10).',true);
+    lockSave(c);
+  }finally{lkBusy=false}
+}
+function lkKey(d){if(lkBusy)return;if(d==='del'){pinBuf=pinBuf.slice(0,-1);lkDots();return}if(pinBuf.length>=6)return;pinBuf+=d;lkDots();if(pinBuf.length===6)setTimeout(lkSubmit,120)}
+async function lkBio(silent){
+  const c=lockCfg();if(!c.cred)return;
+  try{await navigator.credentials.get({publicKey:{challenge:rnd(32),rpId:location.hostname,allowCredentials:[{type:'public-key',id:unb64u(c.cred)}],userVerification:'required',timeout:60000}});lkDone()}
+  catch(e){if(!silent)lkMsg('Không xác thực được, dùng mã PIN nhé.',true)}
+}
+async function bioRegister(){
+  const cr=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Sổ tài sản',id:location.hostname},user:{id:rnd(16),name:S.user?.email||'so-tai-san',displayName:'Sổ tài sản'},
+    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+  const c=lockCfg();c.cred=b64u(cr.rawId);lockSave(c);
+}
+LKDLG.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.lk!=null)lkKey(t.dataset.lk);else if(t.dataset.lkdel)lkKey('del');else if(t.dataset.lkbio)lkBio(false);
+  else if(t.dataset.lkcancel){LKDLG.close();lkAfter=null;openSettings()}
+  else if(t.dataset.lkforgot){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Bấm lần nữa: đăng xuất và xoá mã PIN';return}
+    localStorage.removeItem(LK);S.sb.auth.signOut().then(()=>location.reload())}});
+document.addEventListener('keydown',e=>{if(!LKDLG.open)return;if(/^[0-9]$/.test(e.key)){e.preventDefault();lkKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();lkKey('del')}});
+// hoạt động, tự khoá, che khi rời app
+let laSaved=0;
+for(const ev of ['pointerdown','keydown','wheel','touchstart'])addEventListener(ev,()=>{if(LOCKED)return;lastAct=Date.now();if(lastAct-laSaved>60000){laSaved=lastAct;try{localStorage.setItem(LA,String(lastAct))}catch{}}},{passive:true,capture:true});
+setInterval(()=>{const c=lockCfg();if(c.hash&&!LOCKED&&c.idle&&Date.now()-lastAct>c.idle*60000)lockNow()},15000);
+document.addEventListener('visibilitychange',()=>{const c=lockCfg();if(!c.hash)return;
+  if(document.visibilityState==='hidden'){hiddenAt=Date.now();document.body.classList.add('veil')}
+  else{document.body.classList.remove('veil');if(!LOCKED&&hiddenAt&&Date.now()-hiddenAt>(c.away??1)*60000)lockNow()}});
+// ẩn số dư
+const privOn=()=>{try{return localStorage.getItem('sts.privacy')==='1'}catch{return false}};
+function privApply(){document.body.classList.toggle('privacy',privOn());document.querySelectorAll('[data-priv]').forEach(b=>{b.setAttribute('aria-pressed',privOn());const s=b.querySelector('span');if(s)s.textContent=privOn()?'Hiện số dư':'Ẩn số dư';b.querySelector('svg')?.replaceWith(Object.assign(document.createElement('span'),{innerHTML:icon(privOn()?'eyeoff':'eye')}).firstChild)})}
+function privToggle(){try{localStorage.setItem('sts.privacy',privOn()?'0':'1')}catch{}privApply()}
+// 7 ngày không dùng thì tự đăng xuất
+function staleSession(){const c=lockCfg();if(!c.autoLogout)return false;const la=+localStorage.getItem(LA)||0;return la&&Date.now()-la>7*864e5}
+function lockSettingsHTML(){
+  const c=lockCfg();const on=!!c.hash;
+  return `<div class="lkset"><h4>Bảo mật trên thiết bị này</h4>
+    ${on?`<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn sm" type="button" data-lkact="lock">${icon('lock')}Khoá ngay</button><button class="btn sm" type="button" data-lkact="change">Đổi mã PIN</button><button class="btn sm danger" type="button" data-lkact="off">Tắt khoá</button></div>
+    <label class="check"><input type="checkbox" data-lkopt="bio" ${c.cred?'checked':''}> Mở bằng Face ID / Touch ID <span class="mute" id="bioNote"></span></label>
+    <div class="g2"><label class="field">Tự khoá khi không dùng<select data-lkopt="idle">${[[1,'1 phút'],[5,'5 phút'],[15,'15 phút'],[30,'30 phút'],[0,'Không tự khoá']].map(([v,l])=>`<option value="${v}" ${(c.idle??5)==v?'selected':''}>${l}</option>`).join('')}</select></label>
+      <label class="field">Khoá khi rời app quá<select data-lkopt="away">${[[0,'Ngay lập tức'],[1,'1 phút'],[5,'5 phút'],[15,'15 phút']].map(([v,l])=>`<option value="${v}" ${(c.away??1)==v?'selected':''}>${l}</option>`).join('')}</select></label></div>`
+    :`<p class="mute" style="margin:0;font-size:14px">Đặt mã PIN 6 số để khoá app khi không dùng. Có thể mở nhanh bằng Face ID / Touch ID.</p><div class="row"><button class="btn sm dark" type="button" data-lkact="set">${icon('lock')}Đặt mã PIN</button></div>`}
+    ${S.mode==='cloud'?`<label class="check"><input type="checkbox" data-lkopt="autoLogout" ${c.autoLogout?'checked':''}> Tự đăng xuất nếu 7 ngày không mở app</label>`:''}
+    <p class="hint" style="margin:0">Khoá áp dụng riêng cho trình duyệt này, mỗi thiết bị đặt PIN riêng. Đây là lớp chặn người cầm máy, không thay cho mật khẩu đăng nhập.</p></div>`;
+}
+async function lockSetAction(act){
+  if(act==='set'){lkOpen('set1',openSettings);return}
+  if(act==='lock'){$('#dlgSet').close();lockNow();return}
+  if(act==='change'){lkOpen('verify',()=>{lkOpen('set1',openSettings)});return}
+  if(act==='off'){lkOpen('verify',()=>{const c=lockCfg();delete c.hash;delete c.salt;delete c.cred;lockSave(c);ok('Đã tắt khoá app trên thiết bị này.');openSettings()});return}
+}
+async function lockSetOpt(el){
+  const c=lockCfg();const k=el.dataset.lkopt;
+  if(k==='idle'||k==='away'){c[k]=+el.value;lockSave(c);return}
+  if(k==='autoLogout'){c.autoLogout=el.checked;lockSave(c);try{localStorage.setItem(LA,String(Date.now()))}catch{}return}
+  if(k==='bio'){const n=$('#bioNote');
+    if(!el.checked){delete c.cred;lockSave(c);return}
+    if(!await bioOK()){el.checked=false;if(n)n.textContent='· Thiết bị/trình duyệt này không hỗ trợ';return}
+    try{await bioRegister();if(n)n.textContent='· Đã bật'}catch(e){el.checked=false;if(n)n.textContent='· Chưa bật được ('+(e.name==='NotAllowedError'?'đã huỷ':e.message||e)+')'}}
+}
+
 async function boot(){
+  privApply();
   let cfg=null;
   try{const r=await withTimeout(fetch('/api/config',{cache:'no-store'}),10000,'timeout');if(r.ok&&(r.headers.get('content-type')||'').includes('json'))cfg=await r.json()}catch{}
   if(!cfg)S.mode='demo';
@@ -2076,7 +2217,9 @@ async function boot(){
   if(S.mode==='cloud'){
     let data;try{({data}=await withTimeout(S.sb.auth.getSession(),15000,'Kết nối Supabase quá lâu'))}catch(ex){route();renderHero();setLive(false,'Mất kết nối');alertBanner('Không kết nối được máy chủ ('+(ex.message||ex)+'). Kiểm tra mạng rồi tải lại trang.');return}
     if(!data.session){$('#app').style.display='none';document.body.classList.add('authmode');setLive(false,'Chưa đăng nhập');setTimeout(()=>$('#authEmail').focus(),50);return}
-    S.user=data.session.user}
+    if(staleSession()){localStorage.removeItem(LA);await S.sb.auth.signOut();location.reload();return}
+    S.user=data.session.user;try{localStorage.setItem(LA,String(Date.now()))}catch{}}
+  if(lockOn())lockNow();
   try{await withTimeout(DB.load(),20000,'Tải dữ liệu quá lâu')}catch(ex){alertBanner('Không tải được dữ liệu: '+(ex.message||ex)+'. Đã chạy file supabase/schema.sql chưa?')}
   if(S.mode!=='demo'&&!S.assets.length)alertBanner('Chưa có dữ liệu. Vào Cài đặt → Nhập, chọn file data/tai-chinh-2026.json để đưa toàn bộ số liệu từ sheet vào.');
   route();renderHero();setLive(S.mode==='demo');

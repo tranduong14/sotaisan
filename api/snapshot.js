@@ -1,6 +1,6 @@
 // Tác vụ định kỳ (Vercel Cron): chốt tài sản ròng mỗi ngày cho mọi người dùng.
 const { createClient } = require('@supabase/supabase-js');
-const { getAll, valueOf } = require('../lib/prices');
+const { getAll, valueOf, goldValue } = require('../lib/prices');
 
 function vnDay() {
   // Ngày theo giờ Việt Nam (UTC+7)
@@ -23,6 +23,9 @@ module.exports = async (req, res) => {
   const crypto = assets.filter((a) => a.type === 'crypto').map((a) => a.symbol);
   const stock = assets.filter((a) => a.type === 'stock' && a.symbol).map((a) => a.symbol);
   const prices = await getAll(crypto, stock);
+  const { data: gold } = await sb.from('gold_lots').select('*').eq('status', 'holding').eq('purpose', 'invest');
+  const goldBy = {};
+  for (const l of gold || []) (goldBy[l.user_id] ||= []).push(l);
 
   const byUser = {};
   for (const a of assets) {
@@ -32,7 +35,7 @@ module.exports = async (req, res) => {
     if (a.type === 'stock' && a.symbol) t.stock_value += v;
   }
   const day = vnDay();
-  const rows = Object.entries(byUser).map(([user_id, t]) => ({
+  const rows = Object.entries(byUser).map(([user_id, t]) => { const g = goldValue(goldBy[user_id], prices); return {
     user_id,
     day,
     crypto: Math.round(t.crypto),
@@ -44,10 +47,11 @@ module.exports = async (req, res) => {
     savings: Math.round(t.savings),
     liquid: Math.round(t.crypto + t.stock + t.bank),
     stock_value: Math.round(t.stock_value),
-    total: Math.round(t.crypto + t.stock + t.bank + t.receivable + t.loan - t.debt), // quỹ cho con chỉ theo dõi
+    gold: Math.round(g),
+    total: Math.round(t.crypto + t.stock + t.bank + t.receivable + t.loan + g - t.debt), // quỹ cho con và vàng để dành chỉ theo dõi
     usd_vnd: prices.usdVnd,
     taken_at: new Date().toISOString(),
-  }));
+  }; });
   if (rows.length) {
     const { error: e2 } = await sb.from('snapshots').upsert(rows, { onConflict: 'user_id,day' });
     if (e2) return res.status(500).json({ error: e2.message });

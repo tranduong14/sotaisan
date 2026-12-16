@@ -368,6 +368,9 @@ dialog .row .btn{min-height:44px;min-width:96px;justify-content:center}
 .cfday{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
 .cfdh{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;font-size:13px;background:color-mix(in srgb,var(--muted) 55%,transparent);border-bottom:1px solid var(--line)}
 .cfdh b{font-weight:600;text-transform:capitalize}
+.cfbarsw{margin-left:auto;gap:4px}.cfbarsw button{padding:4px 10px;font-size:12px;min-height:0}
+.cfdh>.num{display:inline-flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 16px}
+.cfdayhint{margin:-6px 0 12px;font-size:12.5px;color:var(--mute)}.cfdayhint b{color:var(--fg,inherit);font-weight:600}.cfdayhint .up{font-weight:600}
 .cfrow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:60px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .cfrow:last-child{border-bottom:0}.cfrow:hover{background:color-mix(in srgb,var(--muted) 50%,transparent)}.cfrow:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
 .cfic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff}.cfic svg.i{width:18px;height:18px}
@@ -476,7 +479,7 @@ const ORDER=['crypto','stock','bank','receivable','loan','savings','debt'];
 const RANGES=[[30,'30 ngày'],[90,'90 ngày'],[180,'6 tháng'],[365,'1 năm'],[0,'Tất cả']];
 const LIQUID=['crypto','stock','bank'];
 
-const S={mode:'demo',sb:null,user:null,assets:[],snaps:[],logs:[],trades:[],cashflows:[],cfMonth:null,yrYear:null,cfScope:'all',cfView:'month',cfYear:null,
+const S={mode:'demo',sb:null,user:null,assets:[],snaps:[],logs:[],trades:[],cashflows:[],cfMonth:null,yrYear:null,cfScope:'all',cfView:'month',cfBar:(()=>{try{return localStorage.getItem('cfBar')}catch{return null}})(),cfYear:null,
   prices:{crypto:{},stock:{},usdVnd:null,at:null},
   set:{usdVnd:'',interval:15},tab:'overview',range:0,prev:{},histAll:false};
 
@@ -1268,6 +1271,40 @@ const CF_CATS={
   income:[['Thu nhập công việc','#3ECF8E'],['Lợi nhuận kinh doanh','#22D3EE'],['Lãi cho vay','#FACC15'],['Affiliate & MMO','#A78BFA'],['Thưởng & quà','#F472B6'],['Khác','#64748B']]};
 const CF_KIND={expense:'Chi',income:'Thu',transfer:'Chuyển khoản'};
 const cfStart=()=>S.set.cfStart||'2027-01-01';
+/* Nhận diện ngày trong ghi chú: hôm nay/qua/kia, 15/1, 15/1/2027, ngày 15 (tháng 1), mùng 5, thứ 2..CN, t2..t7, tuần trước */
+function cfParseDay(text,refStr){
+  const ref=dParse(refStr||today());
+  const raw=String(text||'');let s=' ';const at=[0];for(let i=0;i<raw.length;i++){const c=raw[i].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\u0111/g,'d');for(let k=0;k<c.length;k++)at.push(i);s+=c}s+=' ';at.push(raw.length);
+  const orig=mm=>{const st=mm.index+mm[0].search(/\S/),en=mm.index+mm[0].trimEnd().length;return raw.slice(at[st],at[en-1]+1)};
+  const mk=(y,m,d)=>{const x=new Date(y,m-1,d);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d?x:null};
+  const near=list=>list.filter(Boolean).sort((a,b)=>Math.abs(a-ref)-Math.abs(b-ref))[0]||null;
+  const add=n=>{const x=new Date(ref);x.setDate(x.getDate()+n);return x};
+  let m,hit=null,src='';
+  if(m=s.match(/(?:^|[^\d])(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?(?![\d])/)){
+    const d=+m[1],mo=+m[2];let y=m[3]?+m[3]:0;if(y&&y<100)y+=2000;
+    hit=y?mk(y,mo,d):near([mk(ref.getFullYear()-1,mo,d),mk(ref.getFullYear(),mo,d),mk(ref.getFullYear()+1,mo,d)]);src=orig(m);
+  }else if(m=s.match(/\b(?:ngay|mung|mong)\s*(\d{1,2})(?:\s*(?:thang|\/)\s*(\d{1,2}))?\b/)){
+    const d=+m[1];
+    if(m[2]){const mo=+m[2];hit=near([mk(ref.getFullYear()-1,mo,d),mk(ref.getFullYear(),mo,d),mk(ref.getFullYear()+1,mo,d)])}
+    else{const y=ref.getFullYear(),mo=ref.getMonth()+1;hit=near([mk(y,mo-1||12,d)&&mk(mo===1?y-1:y,mo===1?12:mo-1,d),mk(y,mo,d),mk(mo===12?y+1:y,mo===12?1:mo+1,d)])}
+    src=orig(m);
+  }else if(m=s.match(/\b(hom nay|bua nay|hom qua|toi qua|dem qua|sang qua|trua qua|chieu qua|hom kia|bua kia)\b/)){
+    hit=add(/nay/.test(m[1])?0:/kia/.test(m[1])?-2:-1);src=orig(m);
+  }else if(m=s.match(/\b(?:thu\s*(2|3|4|5|6|7|hai|ba|tu|nam|sau|bay)|t([2-7])|(chu nhat|cn))\b/)){
+    const map={hai:2,ba:3,tu:4,nam:5,sau:6,bay:7};const k=m[3]?8:+(map[m[1]]||m[1]||m[2]);
+    const wd=k===8?0:k-1;let back=(ref.getDay()-wd+7)%7;if(/\btuan truoc\b/.test(s))back+=7;hit=add(-back);src=orig(m);
+  }
+  return hit?{day:ymd(hit),src}:null;
+}
+function cfDetectDay(){
+  const f=$('#frm');if(f.dataset.mode!=='cf')return;const inp=$('#f_day'),h=$('#cfDayHint');if(!inp||!h)return;
+  if(f.dataset.dayManual==='1'){h.textContent='Đang dùng ngày bạn chọn thủ công.';return}
+  const r=cfParseDay($('#f_note')?.value);
+  if(!f.dataset.dayAuto)f.dataset.dayAuto=inp.value;
+  if(r){inp.value=r.day;const lbl=dParse(r.day).toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
+    h.innerHTML=`Đã nhận diện ngày <b>${esc(lbl)}</b> từ “${esc(r.src)}”. Sai thì sửa ở ô Ngày.`+(r.day<cfStart()?` <span class="down">Ngày này trước ngày bắt đầu sổ (${esc(dFmt(cfStart()))}).</span>`:'');}
+  else{inp.value=f.dataset.dayAuto;h.innerHTML='Mẹo: gõ “hôm qua”, “15/1”, “thứ 2”… trong ghi chú để tự điền ngày.'}
+}
 const ym=d=>d.slice(0,7);
 const monthName=m=>'Tháng '+(+m.slice(5))+'/'+m.slice(0,4);
 const addMonth=(m,n)=>{const d=new Date(+m.slice(0,4),+m.slice(5)-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
@@ -1299,7 +1336,7 @@ function viewCashflow(){
   const byDay={};for(const x of list)(byDay[x.day]=byDay[x.day]||[]).push(x);
   const days=Object.keys(byDay).sort().reverse();
   const rows=days.map(d=>{const l=byDay[d].sort((a,b)=>(b.created_at||'')<(a.created_at||'')?-1:1);const de=cfSum(l,'expense'),di=cfSum(l,'income');
-    return `<div class="cfday"><div class="cfdh"><b>${esc(dParse(d).toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit'}))}</b><span class="num">${di?`<span class="up">+${esc(vnd(di))}</span> `:''}${de?`<span class="down">−${esc(vnd(de))}</span>`:''}</span></div>
+    return `<div class="cfday"><div class="cfdh"><b>${esc(dParse(d).toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit'}))}</b><span class="num">${di?`<span class="up">+${esc(vnd(di))}</span>`:''}${de?`<span class="down">−${esc(vnd(de))}</span>`:''}</span></div>
       ${l.map(x=>{const c=x.kind==='transfer'?'var(--slate)':catColor(x.kind,x.category);
         return `<button type="button" class="cfrow" data-cfedit="${x.id}"><span class="cfic" style="background:${c}">${icon(x.kind==='transfer'?'trades':x.kind==='income'?'stock':'cashflow')}</span>
           <span class="cfmid"><b>${esc(x.kind==='transfer'?'Chuyển khoản':(x.category||'Khác'))}</b><small>${esc(x.kind==='transfer'?accName(x.account_id)+' → '+accName(x.to_account_id):accName(x.account_id))}${x.note?' · '+esc(x.note):''}</small></span>
@@ -1312,7 +1349,7 @@ function viewCashflow(){
   ${cfSwitch()}
   ${ym(today())<ym(start)&&m===ym(start)?`<div class="note">Sổ thu chi bắt đầu từ <b>${esc(dFmt(start))}</b>. Trước ngày đó, bấm <b>Đối soát số dư</b> để số dư các tài khoản khớp với số thật trong ngân hàng. Từ ${esc(dFmt(start))}, mỗi khoản thu/chi bạn ghi sẽ tự cộng/trừ vào đúng tài khoản.</div>`:''}
   <div class="kpis">${kp}</div>
-  <div class="duo"><div class="card pc"><div class="dhead"><span class="ic">${icon('activity')}</span><span class="lbl">Chi theo ngày · ${esc(monthName(m))}</span></div><div class="cwrap"><svg class="schart" id="cfbars" role="img" aria-label="Biểu đồ cột chi tiêu theo ngày"></svg><div class="ctip" hidden></div></div></div>
+  <div class="duo"><div class="card pc"><div class="dhead"><span class="ic">${icon('activity')}</span><span class="lbl">${esc(CF_BAR[cfBar()][1])} · ${esc(monthName(m))}</span><div class="chips cfbarsw" role="tablist" aria-label="Kiểu biểu đồ">${Object.entries(CF_BAR).map(([k,v])=>`<button type="button" data-cfbar="${k}" aria-pressed="${cfBar()===k}">${v[0]}</button>`).join('')}</div></div><div class="cwrap"><svg class="schart" id="cfbars" role="img" aria-label="Biểu đồ thu chi theo ngày"></svg><div class="ctip" hidden></div></div></div>
     <div class="card pc donut"><div class="dhead"><span class="ic">${icon('pie')}</span><span class="lbl">Chi theo danh mục</span></div>${exp?`<div class="dwrap">${donutSVG(items,'Tổng chi')}</div><ul class="legend">${legend}</ul>`:'<p class="hint">Chưa có khoản chi nào trong tháng.</p>'}</div></div>
   <h3 class="sec">Số dư tài khoản</h3><div class="cfaccs">${bal}</div>
   <h3 class="sec">Các khoản trong tháng</h3>
@@ -1371,21 +1408,51 @@ function drawCfYear(){
   const hit=svg.querySelector('.hit');hit.addEventListener('mousemove',mv);hit.addEventListener('mouseleave',()=>tip.hidden=true);hit.addEventListener('touchstart',mv,{passive:true});hit.addEventListener('touchmove',mv,{passive:true});
   hit.addEventListener('click',e=>{const b=svg.getBoundingClientRect();const i=Math.max(0,Math.min(11,Math.floor(((e.clientX-b.left)*(W/b.width)-4)/bw)));if(e.pointerType==='mouse'||!e.pointerType){S.cfMonth=data[i].m;S.cfView='month';S.animTab=null;renderView()}});
 }
+const CF_BAR={both:['Thu & chi','Thu & chi cộng dồn'],expense:['Chi','Chi theo ngày'],income:['Thu','Thu theo ngày']};
+const cfBar=()=>CF_BAR[S.cfBar]?S.cfBar:'both';
+const CF_COL={income:'#3ECF8E',expense:'#F87171'};
 function drawCfBars(){
   const svg=$('#cfbars');if(!svg)return;const W=svg.clientWidth||600,H=svg.clientHeight||220;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const m=S.cfMonth,dim=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),list=cfFiltered(m).filter(x=>x.kind==='expense');
-  const per=Array.from({length:dim},(_,i)=>{const d=m+'-'+String(i+1).padStart(2,'0');return {d,v:list.filter(x=>x.day===d).reduce((s,x)=>s+(+x.amount||0),0)}});
-  const mx=Math.max(1,...per.map(p=>p.v)),pt=22,pb=22,bw=(W-8)/dim;
-  let g='',lab='';for(let j=0;j<=2;j++){const v=mx*j/2,y=pt+(1-j/2)*(H-pt-pb);g+=`<line x1="4" x2="${W-4}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".1"/>`;if(j&&per.some(p=>p.v))lab+=`<text x="${W-6}" y="${y-6}" text-anchor="end" font-size="11" fill="currentColor" opacity=".8" paint-order="stroke" stroke="var(--card)" stroke-width="3">${esc(vnd(v))}</text>`}
-  per.forEach((p,i)=>{const h=p.v/mx*(H-pt-pb),x=4+i*bw;g+=`<rect class="bar-d" data-i="${i}" x="${(x+bw*.18).toFixed(1)}" y="${(H-pb-h).toFixed(1)}" width="${Math.max(1,bw*.64).toFixed(1)}" height="${Math.max(p.v?2:0,h).toFixed(1)}" rx="2" fill="${p.d===today()?'var(--pri)':'#F87171'}" opacity="${p.v?.9:0}"/>`;
-    if(i===0||(i+1)%5===0)g+=`<text x="${(x+bw/2).toFixed(1)}" y="${H-6}" font-size="11" fill="currentColor" opacity=".6" text-anchor="middle">${i+1}</text>`});
-  svg.innerHTML=g+lab+`<rect class="hit" x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
-  const tip=svg.parentElement.querySelector('.ctip');
+  const mode=cfBar(),m=S.cfMonth,dim=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),all=cfFiltered(m);
+  let ci=0,ce=0;const td=today();
+  const per=Array.from({length:dim},(_,i)=>{const d=m+'-'+String(i+1).padStart(2,'0');const l=all.filter(x=>x.day===d);
+    const inc=cfSum(l,'income'),exp=cfSum(l,'expense');ci+=inc;ce+=exp;return {d,inc,exp,ci,ce,l}});
+  // stop cumulative lines at today if this month is the current month
+  const last=ym(td)===m?Math.max(0,+td.slice(8)-1):dim-1;
+  const pt=22,pb=22,bw=(W-8)/dim,ph=H-pt-pb;
+  const val=p=>mode==='income'?p.inc:mode==='expense'?p.exp:Math.max(p.ci,p.ce);
+  const niceUp=v=>{const e=10**Math.floor(Math.log10(v));return [1,1.2,1.5,2,2.5,3,4,5,6,8,10].map(k=>k*e).find(k=>k>=v)};
+  const mx=mode==='both'?niceUp(Math.max(1,...per.map(val))*1.1):Math.max(1,...per.map(val));const has=per.some(p=>val(p)>0);
+  let g='',lab='';for(let j=0;j<=2;j++){const v=mx*j/2,y=pt+(1-j/2)*ph;g+=`<line x1="4" x2="${W-4}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".1"/>`;if(j&&has)lab+=`<text x="${W-6}" y="${y-6}" text-anchor="end" font-size="11" fill="currentColor" opacity=".8" paint-order="stroke" stroke="var(--card)" stroke-width="3">${esc(vnd(v))}</text>`}
+  const X=i=>4+i*bw+bw/2,Y=v=>pt+(1-v/mx)*ph;
+  if(mode==='both'){
+    const pts=k=>per.slice(0,last+1).map((p,i)=>`${X(i).toFixed(1)},${Y(p[k]).toFixed(1)}`);
+    const area=k=>{const a=pts(k);return a.length?`M${X(0).toFixed(1)},${Y(0)} L${a.join(' L')} L${X(last).toFixed(1)},${Y(0)} Z`:''};
+    g+=`<path d="${area('ci')}" fill="${CF_COL.income}" opacity=".10"/><path d="${area('ce')}" fill="${CF_COL.expense}" opacity=".10"/>`;
+    g+=`<polyline points="${pts('ci').join(' ')}" fill="none" stroke="${CF_COL.income}" stroke-width="2.25" stroke-linejoin="round"/>`;
+    g+=`<polyline points="${pts('ce').join(' ')}" fill="none" stroke="${CF_COL.expense}" stroke-width="2.25" stroke-linejoin="round"/>`;
+    const e=per[last];if(has){
+      const yi=Y(e.ci),ye=Y(e.ce);let ly1=yi-8,ly2=ye-8;if(Math.abs(ly1-ly2)<16){if(ly1<=ly2)ly2=ly1+16;else ly1=ly2+16}
+      const ax=X(last);const anc=X(last)>W*.4?'end':'start';const dx=anc==='end'?-10:10;
+      g+=`<circle cx="${X(last)}" cy="${yi}" r="3.5" fill="${CF_COL.income}"/><circle cx="${X(last)}" cy="${ye}" r="3.5" fill="${CF_COL.expense}"/>`;
+      lab+=`<text x="${ax+dx}" y="${ly1}" text-anchor="${anc}" font-size="11.5" font-weight="600" fill="${CF_COL.income}" paint-order="stroke" stroke="var(--card)" stroke-width="3">Thu ${esc(vnd(e.ci))}</text><text x="${ax+dx}" y="${ly2+(ly2>ye?14:0)}" text-anchor="${anc}" font-size="11.5" font-weight="600" fill="${CF_COL.expense}" paint-order="stroke" stroke="var(--card)" stroke-width="3">Chi ${esc(vnd(e.ce))}</text>`}
+  }else{
+    const col=CF_COL[mode];
+    per.forEach((p,i)=>{const v=mode==='income'?p.inc:p.exp,h=v/mx*ph,x=4+i*bw;g+=`<rect class="bar-d" x="${(x+bw*.18).toFixed(1)}" y="${(H-pb-h).toFixed(1)}" width="${Math.max(1,bw*.64).toFixed(1)}" height="${Math.max(v?2:0,h).toFixed(1)}" rx="2" fill="${p.d===td?'var(--pri)':col}" opacity="${v?.9:0}"/>`});
+  }
+  per.forEach((p,i)=>{if(i===0||(i+1)%5===0)g+=`<text x="${X(i).toFixed(1)}" y="${H-6}" font-size="11" fill="currentColor" opacity=".6" text-anchor="middle">${i+1}</text>`});
+  svg.innerHTML=g+lab+`<line class="cfcur" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="currentColor" opacity="0" stroke-dasharray="3 3"/><rect class="hit" x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+  const tip=svg.parentElement.querySelector('.ctip'),cur=svg.querySelector('.cfcur');
+  const row=(c,l,v,sub)=>`<div class="tr${sub?' sub':''}"><i style="background:${c}"></i><span>${esc(l)}</span><b class="num">${esc(v)}</b></div>`;
   const mv=e=>{const b=svg.getBoundingClientRect();const x=((e.touches?e.touches[0].clientX:e.clientX)-b.left)*(W/b.width);const i=Math.max(0,Math.min(dim-1,Math.floor((x-4)/bw)));const p=per[i];
-    const cats={};for(const t of list.filter(t=>t.day===p.d))cats[t.category||'Khác']=(cats[t.category||'Khác']||0)+(+t.amount||0);
-    tip.innerHTML=`<div class="tt">${esc(dParse(p.d).toLocaleDateString('vi-VN',{weekday:'short',day:'2-digit',month:'2-digit'}))}</div><div class="tr"><i style="background:#F87171"></i><span>Tổng chi</span><b class="num">${esc(vnd(p.v))}</b></div>${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="tr sub"><i style="background:${catColor('expense',k)}"></i><span>${esc(k)}</span><b class="num">${esc(vnd(v))}</b></div>`).join('')}`;
-    tip.hidden=false;const host=tip.parentElement.getBoundingClientRect();const px=b.left-host.left+(4+i*bw+bw/2)*(b.width/W);const tw=tip.offsetWidth;let left=px+12;if(left+tw>host.width-8)left=px-tw-12;tip.style.transform=`translate(${Math.max(8,left)}px,8px)`};
-  const hit=svg.querySelector('.hit');hit.addEventListener('mousemove',mv);hit.addEventListener('mouseleave',()=>tip.hidden=true);hit.addEventListener('touchstart',mv,{passive:true});hit.addEventListener('touchmove',mv,{passive:true});
+    const kinds=mode==='both'?['income','expense']:[mode];let h=`<div class="tt">${esc(dParse(p.d).toLocaleDateString('vi-VN',{weekday:'short',day:'2-digit',month:'2-digit'}))}</div>`;
+    for(const k of kinds){const cats={};for(const t of p.l.filter(t=>t.kind===k))cats[t.category||'Khác']=(cats[t.category||'Khác']||0)+(+t.amount||0);
+      h+=row(CF_COL[k],(k==='income'?'Thu':'Chi')+' trong ngày',vnd(k==='income'?p.inc:p.exp));
+      if(mode!=='both')h+=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>row(catColor(k,c),c,vnd(v),1)).join('')}
+    if(mode==='both'&&i<=last)h+=`<div style="border-top:1px solid var(--line);margin:6px 0 4px"></div>`+row(CF_COL.income,'Thu cộng dồn',vnd(p.ci))+row(CF_COL.expense,'Chi cộng dồn',vnd(p.ce))+row('var(--mute)','Còn lại',(p.ci-p.ce<0?'−':'+')+vnd(Math.abs(p.ci-p.ce)));
+    tip.innerHTML=h;cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));cur.setAttribute('opacity',mode==='both'?'.35':'0');
+    tip.hidden=false;const host=tip.parentElement.getBoundingClientRect();const px=b.left-host.left+X(i)*(b.width/W);const tw=tip.offsetWidth;let left=px+12;if(left+tw>host.width-8)left=px-tw-12;tip.style.transform=`translate(${Math.max(8,left)}px,8px)`};
+  const hit=svg.querySelector('.hit');hit.addEventListener('mousemove',mv);hit.addEventListener('mouseleave',()=>{tip.hidden=true;cur.setAttribute('opacity','0')});hit.addEventListener('touchstart',mv,{passive:true});hit.addEventListener('touchmove',mv,{passive:true});
 }
 
 /* --- form --- */
@@ -1404,11 +1471,13 @@ function openCf(kind,id,keep){
       <input id="f_category" name="category" type="text" value="${esc(cat)}" placeholder="Hoặc gõ danh mục khác" list="cfcatlist" autocomplete="off"><datalist id="cfcatlist">${[...new Set(S.cashflows.filter(t=>t.kind===kind).map(t=>t.category).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>`:''}
     ${kind==='transfer'?`<div class="g2"><label class="field">Từ tài khoản<select name="account_id" id="f_account_id">${opts(acc)}</select></label><label class="field">Đến tài khoản<select name="to_account_id" id="f_to_account_id">${opts(k.to_account_id||(x?x.to_account_id:''),acc)}</select></label></div>`
       :`<label class="field">${kind==='income'?'Nhận vào tài khoản':'Chi từ tài khoản'}<select name="account_id" id="f_account_id">${opts(acc)}</select></label>`}
+    ${F('note','Ghi chú (tuỳ chọn)','text',k.note??(x?x.note:''),'placeholder="VD: đổ xăng hôm qua, học phí 15/1…" autocomplete="off"')}
     ${F('day','Ngày','date',day,`required min="${cfStart()}"`)}
-    ${F('note','Ghi chú (tuỳ chọn)','text',k.note??(x?x.note:''),'placeholder="VD: đổ xăng, học phí tháng 1…"')}
+    <p class="cfdayhint" id="cfDayHint">Mẹo: gõ “hôm qua”, “15/1”, “thứ 2”… trong ghi chú để tự điền ngày.</p>
     <p class="hint" id="tradeCalc"></p><p class="hint" id="frmErr"></p>
     <div class="row">${x?`<button class="btn danger" type="button" id="btnCfDel">Xoá</button>`:''}<span class="sp"></span><button class="btn" type="button" id="btnCancel">Huỷ</button><button class="btn dark" type="submit">${x?'Lưu':'Ghi'}</button></div>`;
-  Object.assign($('#frm').dataset,{mode:'cf',id:id||''});
+  Object.assign($('#frm').dataset,{mode:'cf',id:id||''});if(!keep){delete $('#frm').dataset.dayManual;delete $('#frm').dataset.dayAuto}
+  if(keep&&$('#frm').dataset.dayManual!=='1'&&k.note)cfDetectDay();
   if(!$('#dlg').open)$('#dlg').showModal();
   cfCalc();if(!keep)setTimeout(()=>$('#f_amount')?.focus(),40);
 }
@@ -1537,6 +1606,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.cf){openCf(t.dataset.cf);return}
   if(t.dataset.cfedit){openCf(null,t.dataset.cfedit);return}
   if(t.dataset.yr){const ys=[...new Set(S.snaps.map(x=>+x.day.slice(0,4)))].concat(+today().slice(0,4)).sort();const i=ys.indexOf(S.yrYear)+ +t.dataset.yr;if(ys[i]){S.yrYear=ys[i];S.animTab=null;renderView()}return}
+  if(t.dataset.cfbar){S.cfBar=t.dataset.cfbar;try{localStorage.setItem('cfBar',S.cfBar)}catch{}S.animTab=null;renderView();return}
   if(t.dataset.cfview){S.cfView=t.dataset.cfview;if(S.cfView==='year')S.cfYear=+(S.cfMonth||cfDefaultMonth()).slice(0,4);S.animTab=null;renderView();return}
   if(t.dataset.cfyear){S.cfYear+=+t.dataset.cfyear;S.animTab=null;renderView();return}
   if(t.dataset.cfgo){S.cfMonth=t.dataset.cfgo;S.cfView='month';S.animTab=null;renderView();scrollTo({top:0});return}
@@ -1562,7 +1632,7 @@ document.addEventListener('click',e=>{
   if(t.id==='btnLogout'){S.sb.auth.signOut().then(()=>location.reload())}
 });
 $('#frm').addEventListener('submit',submitEdit);
-$('#frm').addEventListener('input',e=>{if(e.target.classList?.contains('money'))maskMoney(e.target);tradeCalc();cashCalc();cfCalc();if(e.target.id==='f_category')$('#frm').querySelectorAll('.catchip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.cfcat===e.target.value))});
+$('#frm').addEventListener('input',e=>{if(e.target.classList?.contains('money'))maskMoney(e.target);tradeCalc();cashCalc();cfCalc();if(e.target.id==='f_note')cfDetectDay();if(e.target.id==='f_day'&&$('#frm').dataset.mode==='cf'){$('#frm').dataset.dayManual='1';const h=$('#cfDayHint');if(h)h.textContent='Đã chọn ngày thủ công.'}if(e.target.id==='f_category')$('#frm').querySelectorAll('.catchip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.cfcat===e.target.value))});
 $('#frm').addEventListener('change',e=>{
   if(e.target.id==='f_type')openEdit(e.target.value);
   if(e.target.name==='_k')openEdit('stock',null,e.target.value==='1');

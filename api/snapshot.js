@@ -25,6 +25,9 @@ module.exports = async (req, res) => {
   const prices = await getAll(crypto, stock);
   const { data: gold } = await sb.from('gold_lots').select('*').eq('status', 'holding').eq('purpose', 'invest');
   const goldBy = {};
+  const { data: gman } = await sb.from('gold_manual').select('*');
+  const manBy = {};
+  for (const m of gman || []) (manBy[m.user_id] ||= {})['M_' + m.id] = { buy: +m.buy, sell: m.sell };
   for (const l of gold || []) (goldBy[l.user_id] ||= []).push(l);
 
   const byUser = {};
@@ -35,7 +38,7 @@ module.exports = async (req, res) => {
     if (a.type === 'stock' && a.symbol) t.stock_value += v;
   }
   const day = vnDay();
-  const rows = Object.entries(byUser).map(([user_id, t]) => { const g = goldValue(goldBy[user_id], prices); return {
+  const rows = Object.entries(byUser).map(([user_id, t]) => { const g = goldValue(goldBy[user_id], { ...prices, gold: { ...(prices.gold || {}), ...(manBy[user_id] || {}) } }); return {
     user_id,
     day,
     crypto: Math.round(t.crypto),

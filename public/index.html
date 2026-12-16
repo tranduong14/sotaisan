@@ -370,6 +370,7 @@ dialog .row .btn{min-height:44px;min-width:96px;justify-content:center}
 .cfday{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
 .cfdh{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;font-size:13px;background:color-mix(in srgb,var(--muted) 55%,transparent);border-bottom:1px solid var(--line)}
 .cfdh b{font-weight:600;text-transform:capitalize}
+.adv{border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}.adv summary{cursor:pointer;font-size:14px;font-weight:500;color:var(--mute)}.adv[open]{display:grid;gap:10px}
 .lkset{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}.lkset h4{margin:0;font-size:15px}
 .linkbtn{all:unset;cursor:pointer;color:var(--pri);font-size:13px;font-weight:500;padding:4px 2px;display:inline-flex;align-items:center;gap:6px;align-self:flex-start;line-height:1.2}.linkbtn .i{width:16px;height:16px;flex:none}.linkbtn:hover{text-decoration:underline}.linkbtn:focus-visible{outline:2px solid var(--ring);border-radius:4px}
 .mla{margin-left:auto}
@@ -397,6 +398,22 @@ dialog .row .btn{min-height:44px;min-width:96px;justify-content:center}
 .rmid{display:grid;min-width:0}.rmid b{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rmid small{color:var(--mute);font-size:12px}
 .rok{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--up)}.rok .i{width:14px;height:14px}
 .rlist.mgr{margin:4px 0}
+.duo.gtop{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}@media(max-width:1100px){.duo.gtop{grid-template-columns:1fr}}
+.gstat,.gboard{display:flex;flex-direction:column;gap:12px}.gscope{margin-left:auto}.gscope button,.gboard .chips button{padding:4px 10px;font-size:12px;min-height:0}
+.gtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gtile{display:grid;gap:4px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,#F5B301 9%,var(--card));border:1px solid color-mix(in srgb,#F5B301 22%,var(--line))}
+.gtl{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)}.gtl .i{width:15px;height:15px}
+.gtile b{font-size:20px;font-weight:600;white-space:nowrap}.gtile small{font-size:12px;color:var(--mute)}
+.gpl{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;font-weight:600}.gpl span:first-child{display:inline-flex;align-items:center;gap:6px}.gpl .i{width:17px;height:17px}
+.gpl.up{background:color-mix(in srgb,var(--up) 12%,var(--card));color:var(--up)}.gpl.down{background:color-mix(in srgb,var(--down) 12%,var(--card));color:var(--down)}
+.gpl b{margin-left:auto;font-size:17px}.gpill{padding:3px 10px;border-radius:99px;font-size:13px;color:#fff;background:currentColor}.gpl.up .gpill{background:var(--up)}.gpl.down .gpill{background:var(--down)}.gpill{color:#fff!important}
+.gtab{width:100%;border-collapse:collapse;font-size:14px}.gtab th{font-size:12px;font-weight:500;color:var(--mute);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.gtab td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.gtab tr:last-child td{border-bottom:0}.gtab td small{display:block;font-size:11.5px;color:var(--mute)}
+.gtab .r{text-align:right;white-space:nowrap}.gtab .c{text-align:center;width:36px}.gtab tr.fav td:first-child{font-weight:600}
+.gtab td.r small{display:inline}
+.gstar{all:unset;cursor:pointer;font-size:17px;color:#E5A50A;padding:2px 6px;border-radius:6px}.gstar:focus-visible{outline:2px solid var(--ring)}
+.gaddman{align-self:flex-start;display:inline-flex;align-items:center;gap:6px}.gaddman .i{width:16px;height:16px}
+@media(max-width:760px){.gtab{font-size:13px}.gtab td,.gtab th{padding:8px 6px}.gtile b{font-size:16px}}
 .gexp{margin:-4px 0 12px;font-size:12.5px}
 .duo.gduo{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:1100px){.duo.gduo{grid-template-columns:1fr}}
 .gsec{display:flex;flex-direction:column;gap:8px}.gsub{margin-left:auto;font-size:12px}
@@ -523,7 +540,7 @@ const ORDER=['crypto','stock','bank','receivable','loan','savings','debt'];
 const RANGES=[[30,'30 ngày'],[90,'90 ngày'],[180,'6 tháng'],[365,'1 năm'],[0,'Tất cả']];
 const LIQUID=['crypto','stock','bank'];
 
-const S={mode:'demo',sb:null,user:null,assets:[],snaps:[],logs:[],trades:[],cashflows:[],recurring:[],budgets:[],gold:[],cfMonth:null,yrYear:null,cfScope:'all',cfView:'month',cfBar:(()=>{try{return localStorage.getItem('cfBar')}catch{return null}})(),cfYear:null,
+const S={mode:'demo',sb:null,user:null,assets:[],snaps:[],logs:[],trades:[],cashflows:[],recurring:[],budgets:[],gold:[],goldManual:[],cfMonth:null,yrYear:null,cfScope:'all',cfView:'month',cfBar:(()=>{try{return localStorage.getItem('cfBar')}catch{return null}})(),cfYear:null,
   prices:{crypto:{},stock:{},gold:null,usdVnd:null,at:null},
   set:{usdVnd:'',interval:15},tab:'overview',range:0,prev:{},histAll:false};
 
@@ -577,14 +594,14 @@ function totals(){const t={};for(const k of ORDER)t[k]=0;
 /* ---------- storage ---------- */
 const LS='so-tai-san.v2';
 const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS))}catch{return null}};
-const lsSave=()=>{if(S.mode==='demo')return;try{localStorage.setItem(LS,JSON.stringify({assets:S.assets,snaps:S.snaps,logs:S.logs,trades:S.trades,cashflows:S.cashflows,recurring:S.recurring,budgets:S.budgets,gold:S.gold,set:S.set}))}catch{}};
+const lsSave=()=>{if(S.mode==='demo')return;try{localStorage.setItem(LS,JSON.stringify({assets:S.assets,snaps:S.snaps,logs:S.logs,trades:S.trades,cashflows:S.cashflows,recurring:S.recurring,budgets:S.budgets,gold:S.gold,goldManual:S.goldManual,set:S.set}))}catch{}};
 const lsSaveSet=()=>{try{const d=lsGet()||{};d.set=S.set;localStorage.setItem(LS,JSON.stringify(d))}catch{}};
 const strip=o=>{const x={...o};delete x.id;delete x.user_id;delete x.created_at;return x};
 const DB={
   async load(){
     if(S.mode==='cloud'){
       const sb=S.sb;
-      const [a,s,l,t,cf,rc,bg,gl]=await Promise.all([
+      const [a,s,l,t,cf,rc,bg,gl,gm]=await Promise.all([
         sb.from('assets').select('*').order('created_at'),
         sb.from('snapshots').select('*').order('day'),
         sb.from('logs').select('*').order('created_at',{ascending:false}).limit(300),
@@ -592,13 +609,14 @@ const DB={
         sb.from('cashflows').select('*').order('day',{ascending:false}),
         sb.from('cf_recurring').select('*').order('dom'),
         sb.from('cf_budgets').select('category,amount'),
-        sb.from('gold_lots').select('*').order('buy_day')]);
+        sb.from('gold_lots').select('*').order('buy_day'),
+        sb.from('gold_manual').select('*').order('name')]);
       for(const r of [a,s,l,t])if(r.error)throw r.error;
-      S.assets=a.data;S.snaps=s.data;S.logs=l.data;S.trades=t.data;S.cashflows=cf.error?[]:cf.data;if(cf.error)console.warn(cf.error);S.recurring=rc.error?[]:rc.data;S.budgets=bg.error?[]:bg.data;S.gold=gl.error?[]:gl.data;
+      S.assets=a.data;S.snaps=s.data;S.logs=l.data;S.trades=t.data;S.cashflows=cf.error?[]:cf.data;if(cf.error)console.warn(cf.error);S.recurring=rc.error?[]:rc.data;S.budgets=bg.error?[]:bg.data;S.gold=gl.error?[]:gl.data;S.goldManual=gm.error?[]:gm.data;
       const st=lsGet();if(st?.set)S.set=st.set;
     }else if(S.mode==='local'){
       const d=lsGet();
-      if(d){S.assets=d.assets||[];S.snaps=d.snaps||[];S.logs=d.logs||[];S.trades=d.trades||[];S.cashflows=d.cashflows||[];S.recurring=d.recurring||[];S.budgets=d.budgets||[];S.gold=d.gold||[];if(d.set)S.set=d.set}
+      if(d){S.assets=d.assets||[];S.snaps=d.snaps||[];S.logs=d.logs||[];S.trades=d.trades||[];S.cashflows=d.cashflows||[];S.recurring=d.recurring||[];S.budgets=d.budgets||[];S.gold=d.gold||[];S.goldManual=d.goldManual||[];if(d.set)S.set=d.set}
     }else seed();
   },
   async saveAsset(a){
@@ -1196,6 +1214,7 @@ async function submitEdit(e){
   if(f.dataset.mode==='rec')return submitReconcile();
   if(f.dataset.mode==='bud')return submitBudget();
   if(f.dataset.mode==='gold')return submitGold();
+  if(f.dataset.mode==='gman')return submitGman();
   if(f.dataset.mode==='goldsell')return submitGoldClose();
   if(f.dataset.mode==='rule')return submitRule();
   if(f.dataset.mode==='rules'){$('#dlg').close();return}
@@ -1513,9 +1532,15 @@ function drawCfBars(){
 }
 
 /* ================= VÀNG ================= */
-const GOLD_PRODUCTS=[['N24K','Nhẫn trơn 9999'],['SJC','Vàng miếng SJC'],['24K','Nữ trang 9999'],['999','Nữ trang 999'],['22K','Vàng 916 (22K)'],['75','Vàng 750 (18K)']];
-const goldProdName=k=>(GOLD_PRODUCTS.find(p=>p[0]===k)||[k,k])[1];
-const goldPx=k=>S.prices.gold?.[k]||null; // {buy,sell}
+const GOLD_PRODUCTS=[['N24K','Vàng nhẫn PNJ 9999'],['SJC','Vàng miếng SJC'],['SJC_RING','Vàng nhẫn SJC 9999'],['24K','Nữ trang PNJ 9999'],['BTMC_RING','Vàng nhẫn Bảo Tín Minh Châu'],['DOJI_RING','Vàng nhẫn DOJI Hưng Thịnh Vượng'],['PQ_RING','Vàng nhẫn Phú Quý 9999']];
+const goldManualRows=()=>(S.goldManual||[]).map(m=>({id:'M_'+m.id,mid:m.id,name:m.name,brand:'Thủ công',group:'gold',buy:+m.buy,sell:m.sell!=null?+m.sell:null,at:m.updated_at,manual:1}));
+const goldRows=()=>Object.values(S.prices.gold||{}).concat(goldManualRows());
+const goldPx=k=>goldRows().find(r=>r.id===k)||null; // {buy,sell}
+const goldProdName=k=>goldPx(k)?.name||(GOLD_PRODUCTS.find(p=>p[0]===k)||[k,k])[1];
+function goldOptions(sel){const rows=goldRows().filter(r=>r.group==='gold');const list=rows.length?rows:GOLD_PRODUCTS.map(([id,name])=>({id,name,brand:''}));
+  if(sel&&!list.some(r=>r.id===sel))list.push({id:sel,name:goldProdName(sel),brand:''});
+  const by={};for(const r of list)(by[r.brand||'Khác']=by[r.brand||'Khác']||[]).push(r);
+  return Object.entries(by).map(([b,l])=>`<optgroup label="${esc(b)}">${l.map(r=>`<option value="${esc(r.id)}" ${r.id===sel?'selected':''}>${esc(r.name)}${r.buy?' · '+esc(vnd(r.buy)):''}</option>`).join('')}</optgroup>`).join('')}
 const goldNow=l=>{const p=goldPx(l.product);return p?.buy||+l.buy_price||0};
 const goldLive=()=>S.gold.filter(l=>l.status==='holding');
 const nfQ=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:3});
@@ -1536,30 +1561,77 @@ async function goldAdjustBank(accId,delta,title){
   a.amount=(+a.amount||0)+delta;Object.assign(a,await DB.saveAsset(a));await DB.addLog({asset_id:a.id,action:'update',title,delta});
 }
 
+const goldFav=()=>{try{return JSON.parse(localStorage.getItem('sts.goldFav'))||['SJC','N24K','SJC_RING','BTMC_RING']}catch{return ['SJC','N24K']}};
+function goldStatsHTML(){
+  const sc=S.goldScope||'all';const list=goldLive().filter(l=>sc==='all'||l.purpose===sc);const g=goldSum(list);
+  const n=S.gold.filter(l=>sc==='all'||l.purpose===sc).length;const last=S.gold.filter(l=>sc==='all'||l.purpose===sc).map(l=>l.buy_day).sort().pop();
+  const pc=g.c?g.pl/g.c*100:0;
+  const tile=(ic,l,v,sub)=>`<div class="gtile"><span class="gtl">${icon(ic)}${l}</span><b class="num">${v}</b>${sub?`<small class="num">${sub}</small>`:''}</div>`;
+  return `<div class="card pc gstat"><div class="dhead"><span class="ic">${icon('gold')}</span><span class="lbl">Thống kê vàng đang giữ</span>
+      <div class="chips gscope">${[['all','Tất cả'],['invest','Đầu tư'],['reserved','Để dành']].map(([k,l])=>`<button type="button" data-goldscope="${k}" aria-pressed="${sc===k}">${l}</button>`).join('')}</div></div>
+    <div class="gtiles">${tile('wallet','Tổng chi phí',esc(vnd(g.c)),g.q?'TB/chỉ: '+esc(vnd(g.c/g.q)):'')}${tile('bank','Giá trị hiện tại',esc(vnd(g.v)),g.q?'TB/chỉ: '+esc(vnd(g.v/g.q)):'theo giá tiệm mua lại')}
+      ${tile('gold','Tổng số lượng',esc(chi(g.q)),g.q>=10?'= '+esc(nfQ.format(g.q/10))+' lượng':'')}${tile('history','Tích luỹ',n+' lần',last?'gần nhất '+esc(dFmt(last)):'')}</div>
+    <div class="gpl ${g.pl>=0?'up':'down'}"><span>${g.pl>=0?'↑ Lãi':'↓ Lỗ'}</span><b class="num">${esc(sgn(g.pl))}</b><span class="gpill">${esc((pc>=0?'+':'')+nf2.format(pc))}%</span></div>
+    ${sc!=='invest'&&goldLive().some(l=>l.purpose==='reserved')?'<p class="hint" style="margin:0">Vàng để dành có trong thống kê này nhưng không cộng vào Tổng tài sản.</p>':''}</div>`;
+}
+function goldBoardHTML(){
+  const tab=S.goldTab||'gold';const fav=goldFav();const rows=goldRows().filter(r=>r.group===tab);
+  rows.sort((a,b)=>(fav.includes(b.id)-fav.includes(a.id))||((b.sell||b.buy||0)-(a.sell||a.buy||0)));
+  const ats=goldRows().filter(r=>!r.manual).map(r=>r.at).filter(Boolean);
+  let body;
+  if(tab==='world'){const f=fx();const per=(usd,g)=>usd*f*g/31.1035;
+    const sjc=goldPx('SJC');
+    body=rows.length?`<table class="gtab"><thead><tr><th>Tên</th><th class="r">USD/ounce</th><th class="r">Quy đổi</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="r num">${esc(nf2.format(r.usd))}</td><td class="r num">${esc(vnd(per(r.usd,r.id==='XAU'?3.75:37.5)))}<small>/${r.id==='XAU'?'chỉ':'lượng'}</small></td></tr>`).join('')}</tbody></table>
+      ${sjc&&goldPx('XAU')?(()=>{const w=per(goldPx('XAU').usd,3.75),d=sjc.sell-w;return `<p class="hint">Vàng miếng SJC (bán ra) đang ${d>=0?'cao':'thấp'} hơn giá thế giới quy đổi <b>${esc(vnd(Math.abs(d)))}/chỉ</b> (${esc(nf2.format(Math.abs(d)/w*100))}%). Quy đổi theo tỷ giá ${esc(nf.format(f))} ₫/USD, chưa gồm thuế phí.</p>`})():''}`:'<p class="hint">Chưa lấy được giá thế giới.</p>';
+  }else body=rows.length||tab==='gold'?`<table class="gtab"><thead><tr><th>Tên sản phẩm</th><th class="r">Mua vào</th><th class="r">Bán ra</th><th class="c" aria-label="Yêu thích">★</th></tr></thead><tbody>${rows.map(r=>`<tr class="${fav.includes(r.id)?'fav':''}"><td>${esc(r.name)}${r.manual?` <button class="linkbtn" type="button" data-gman="${r.mid}">Sửa</button>`:''}<small>${esc(r.brand)}${r.unit?' · '+esc(r.unit):''}${r.manual&&r.at?' · '+esc(dFmt(String(r.at).slice(0,10))):''}</small></td><td class="r num down">${r.buy?esc(vnd(r.buy)):'—'}</td><td class="r num up">${r.sell?esc(vnd(r.sell)):'—'}</td><td class="c"><button type="button" class="gstar" data-goldfav="${esc(r.id)}" aria-pressed="${fav.includes(r.id)}" aria-label="Đánh dấu yêu thích">${fav.includes(r.id)?'★':'☆'}</button></td></tr>`).join('')}</tbody></table>
+      ${tab==='gold'?`<button class="btn sm gaddman" type="button" data-gman="">${icon('plus')}Thêm giá vàng thủ công (tiệm quen)</button>`:''}`:'<p class="hint">Chưa lấy được giá bạc.</p>';
+  return `<div class="card pc gboard"><div class="dhead"><span class="ic">${icon('stock')}</span><span class="lbl">Bảng giá ${tab==='gold'?'vàng · VND/chỉ':tab==='silver'?'bạc':'thế giới'}</span>${ats.length?`<span class="mute gsub">Cập nhật ${esc(String(ats.sort().pop()))}</span>`:''}</div>
+    <div class="chips">${[['gold','Giá vàng'],['silver','Giá bạc'],['world','Thế giới']].map(([k,l])=>`<button type="button" data-goldtab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>
+    ${body}<p class="hint" style="margin:0">Mua vào = giá tiệm mua lại của bạn · Bán ra = giá bạn phải trả khi mua. Nguồn: SJC, PNJ, Bảo Tín Minh Châu, vang.today, gold-api.</p></div>`;
+}
 function viewGold(){
   const inv=goldLive().filter(l=>l.purpose==='invest'),res=goldLive().filter(l=>l.purpose==='reserved');
-  const si=goldSum(inv),sr=goldSum(res);
   const closed=S.gold.filter(l=>l.status!=='holding').sort((a,b)=>(b.sell_day||'')<(a.sell_day||'')?-1:1);
   const realized=closed.filter(l=>l.status==='sold').reduce((s,l)=>s+l.qty*((+l.sell_price||0)-l.buy_price),0);
-  const ring=goldPx('N24K'),sjc=goldPx('SJC');
-  const pxTxt=p=>p?esc(vnd(p.buy)):'<span class="mute">chưa có giá</span>';const pxSub=p=>p?.sell?'Tiệm bán ra '+esc(vnd(p.sell)):'Giá 1 chỉ';
   const plSpan=(pl,c)=>`<span class="${cls(pl)}">${esc(sgn(pl))}${c?` (${esc(pct(pl/c*100))})`:''}</span>`;
-  const kp=kpi('Vàng đầu tư',esc(vnd(si.v)),si.q?esc(chi(si.q))+' · '+plSpan(si.pl,si.c):'Tính vào tổng tài sản')+
-    kpi('Vàng để dành',esc(vnd(sr.v)),sr.q?esc(chi(sr.q))+' · không tính vào tài sản':'Chỉ theo dõi, không tính vào tài sản')+
-    kpi('Nhẫn 9999 · tiệm mua lại',pxTxt(ring),pxSub(ring))+
-    kpi('SJC · tiệm mua lại',pxTxt(sjc),pxSub(sjc)+(S.prices.gold?.N24K?.date?' · PNJ '+esc(S.prices.gold.N24K.date.slice(0,16)):''));
   const row=l=>{const now=goldNow(l),c=l.qty*l.buy_price,v=l.qty*now,pl=v-c;
-    return `<li class="glot"><span class="gic">${icon('gold')}</span><span class="gmid"><b>${esc(l.name||goldProdName(l.product))}</b><small>${esc(chi(l.qty))} · ${esc(goldProdName(l.product))} · mua ${esc(vnd(+l.buy_price))}/chỉ · ${esc(dFmt(l.buy_day))}${l.shop?' · '+esc(l.shop):''}</small>${l.note?`<small class="gnote">${esc(l.note)}</small>`:''}</span>
+    return `<li class="glot"><span class="gic">${icon('gold')}</span><span class="gmid"><b>${esc(l.name||goldProdName(l.product))}</b><small>${esc(chi(l.qty))} · mua ${esc(vnd(+l.buy_price))}/chỉ · ${esc(dFmt(l.buy_day))}${l.shop?' · '+esc(l.shop):''}</small><small>Tính giá theo: ${esc(goldProdName(l.product))}</small>${l.note?`<small class="gnote">${esc(l.note)}</small>`:''}</span>
       <span class="gval"><b class="num">${esc(vnd(v))}</b><small>${plSpan(pl,c)}</small></span>
       <span class="gact"><button class="btn sm" type="button" data-goldedit="${l.id}">Sửa</button>${l.purpose==='invest'?`<button class="btn sm" type="button" data-goldsell="${l.id}">Bán</button>`:`<button class="btn sm" type="button" data-goldgive="${l.id}">Đã trao</button>`}</span></li>`};
-  const sec=(title,sub,list,purpose)=>`<div class="card pc gsec"><div class="dhead"><span class="ic">${icon('gold')}</span><span class="lbl">${title}</span><span class="mute gsub">${sub}</span></div>
+  const sec=(title,sub,list,purpose)=>{const g=goldSum(list);return `<div class="card pc gsec"><div class="dhead"><span class="ic">${icon('gold')}</span><span class="lbl">${title}${g.q?' · '+esc(chi(g.q)):''}</span><span class="mute gsub">${sub}</span></div>
     ${list.length?`<ul class="glist">${list.map(row).join('')}</ul>`:`<p class="hint">${purpose==='invest'?'Chưa có vàng đầu tư. Ghi mỗi lần mua để theo dõi giá vốn và lời/lỗ.':'Chưa có. Vàng mua cho việc riêng (cưới hỏi, quà…) để ở đây: có theo dõi giá trị nhưng không cộng vào tài sản.'}</p>`}
-    <button class="linkbtn" type="button" data-goldadd="${purpose}">${icon('plus')}Thêm ${purpose==='invest'?'vàng đầu tư':'vàng để dành'}</button></div>`;
+    <button class="linkbtn" type="button" data-goldadd="${purpose}">${icon('plus')}Thêm ${purpose==='invest'?'vàng đầu tư':'vàng để dành'}</button></div>`};
   const hist=closed.length?`<h3 class="sec">Đã bán / đã trao</h3><div class="card pc"><ul class="glist">${closed.map(l=>`<li class="glot off"><span class="gic">${icon('gold')}</span><span class="gmid"><b>${esc(l.name||goldProdName(l.product))}</b><small>${esc(chi(l.qty))} · mua ${esc(vnd(+l.buy_price))}/chỉ · ${l.status==='sold'?'bán '+esc(vnd(+l.sell_price||0))+'/chỉ':'đã trao'} · ${esc(dFmt(l.sell_day||l.buy_day))}</small></span><span class="gval">${l.status==='sold'?`<small>${plSpan(l.qty*((+l.sell_price||0)-l.buy_price),l.qty*l.buy_price)}</small>`:'<small class="mute">Đã trao</small>'}</span><span class="gact"><button class="btn sm" type="button" data-goldedit="${l.id}">Sửa</button></span></li>`).join('')}</ul>${realized?`<p class="hint">Lời/lỗ đã chốt khi bán: ${plSpan(realized,0)}</p>`:''}</div>`:'';
   return `<div class="vhead"><h2>Vàng</h2><button class="btn dark" type="button" data-goldadd="invest">${icon('plus')}Mua vàng</button></div>
-    <div class="kpis">${kp}</div>
-    <p class="hint gexp">Giá trị tính theo <b>giá mua vào</b> của PNJ (số tiền bạn nhận nếu bán lại), nên ngay sau khi mua thường thấy lỗ bằng chênh lệch mua–bán.</p>
+    <div class="duo gtop">${goldStatsHTML()}${goldBoardHTML()}</div>
     <div class="duo gduo">${sec('Đầu tư','Tính vào tổng tài sản',inv,'invest')}${sec('Để dành','Chỉ theo dõi',res,'reserved')}</div>${hist}`;
+}
+/* --- giá vàng thủ công --- */
+const GMDB={
+  async save(m,old){const row={name:m.name,buy:m.buy,sell:m.sell||null,updated_at:new Date().toISOString()};
+    if(S.mode==='cloud'){const q=old?S.sb.from('gold_manual').update(row).eq('id',old.id):S.sb.from('gold_manual').insert({...row,user_id:S.user.id});const {data,error}=await q.select().single();if(error)throw error;return data}
+    return {...row,id:old?old.id:uid()}},
+  async del(id){if(S.mode==='cloud'){const {error}=await S.sb.from('gold_manual').delete().eq('id',id);if(error)throw error}}
+};
+function openGman(id){
+  const x=id?S.goldManual.find(m=>m.id===id):null;
+  $('#frm').innerHTML=`<h3>${x?'Sửa giá thủ công':'Thêm giá vàng thủ công'}</h3><p class="mute" style="margin:0;font-size:14px">Dùng cho tiệm vàng không có trong bảng (VD: tiệm quen ở địa phương). Giá 1 chỉ, cập nhật tay khi cần.</p>
+    ${F('name','Tên','text',x?.name||'','required placeholder="VD: Nhẫn 9999 Kim Tài Ngọc" autocomplete="off"')}
+    <div class="g2">${F('buy','Giá tiệm mua vào (1 chỉ)','money',x?.buy??'','required')}${F('sell','Giá tiệm bán ra (1 chỉ)','money',x?.sell??'')}</div>
+    <p class="hint" id="frmErr"></p>
+    <div class="row">${x?'<button class="btn danger" type="button" id="btnGmanDel">Xoá</button>':''}<span class="sp"></span><button class="btn" type="button" id="btnCancel">Huỷ</button><button class="btn dark" type="submit">Lưu</button></div>`;
+  Object.assign($('#frm').dataset,{mode:'gman',id:id||''});if(!$('#dlg').open)$('#dlg').showModal();
+}
+async function submitGman(){
+  const f=$('#frm'),fd=new FormData(f),err=$('#frmErr');const old=f.dataset.id?S.goldManual.find(m=>m.id===f.dataset.id):null;
+  const m={name:String(fd.get('name')||'').trim(),buy:numIn('buy'),sell:numIn('sell')||null};
+  if(!m.name||!(m.buy>0)){err.textContent='Nhập tên và giá mua vào.';return}
+  try{const saved=await GMDB.save(m,old);if(old)Object.assign(old,saved);else S.goldManual.push(saved);lsSave();$('#dlg').close();S.animTab=null;render();ok('Đã lưu giá '+m.name+'.')}
+  catch(ex){err.textContent='Lỗi: '+(ex.message||ex)}
+}
+async function gmanDelete(){
+  const b=$('#btnGmanDel');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Bấm lần nữa để xoá';return}
+  const id=$('#frm').dataset.id;try{await GMDB.del(id);S.goldManual=S.goldManual.filter(m=>m.id!==id);lsSave();$('#dlg').close();S.animTab=null;render();ok('Đã xoá giá thủ công.')}catch(ex){$('#frmErr').textContent='Lỗi: '+(ex.message||ex)}
 }
 
 function openGold(id,purpose){
@@ -1567,7 +1639,7 @@ function openGold(id,purpose){
   const px=goldPx(prod);const bl=banks();
   $('#frm').innerHTML=`<h3>${x?'Sửa vàng':'Ghi mua vàng'}</h3>
     <div class="seg" role="radiogroup" aria-label="Mục đích">${[['invest','Đầu tư · tính vào tài sản'],['reserved','Để dành · chỉ theo dõi']].map(([k,l])=>`<label><input type="radio" name="purpose" value="${k}" ${k===p?'checked':''}><span>${l}</span></label>`).join('')}</div>
-    <div class="g2"><label class="field">Loại vàng<select name="product" id="f_product">${GOLD_PRODUCTS.map(([k,l])=>`<option value="${k}" ${k===prod?'selected':''}>${l}</option>`).join('')}</select></label>
+    <div class="g2"><label class="field">Tính giá theo<select name="product" id="f_product">${goldOptions(prod)}</select></label>
       ${F('name','Tên (tuỳ chọn)','text',x?.name||'','placeholder="VD: Nhẫn trơn 1 chỉ x2" autocomplete="off"')}</div>
     <div class="g2">${F('qty','Khối lượng (chỉ)','decimal',x?.qty??'','required')}${F('buy_price','Giá mua 1 chỉ','money',x?.buy_price??(px?.sell||''),'required')}</div>
     <div class="g2">${F('buy_day','Ngày mua','date',x?.buy_day||today(),'required')}${F('shop','Tiệm vàng (tuỳ chọn)','text',x?.shop||'','autocomplete="off"')}</div>
@@ -1962,9 +2034,11 @@ function openSettings(){
   $('#frmSet').innerHTML=`<h3>Cài đặt</h3><p class="mute" style="margin:0">${esc(modeTxt)}</p>
    <div class="g2">${F('usdVnd','Tỷ giá USDT/VND (để trống = theo thị trường)','number',S.set.usdVnd)}${F('cfStart','Sổ thu chi bắt đầu từ ngày','date',cfStart())}${F('interval','Làm mới giá chứng khoán mỗi (giây)','number',S.set.interval,'min="5"')}</div>
    ${lockSettingsHTML()}
-   <label class="field">Nhập dữ liệu (file JSON, VD: tai-chinh-2026.json)<input type="file" id="f_file" accept=".json,application/json"></label>
+   <details class="adv"><summary>Nâng cao: nhập / sao lưu dữ liệu</summary>
+   <label class="field">Nhập dữ liệu (file JSON)<input type="file" id="f_file" accept=".json,application/json"></label>
    <label class="field">…hoặc dán JSON<textarea id="f_json" rows="3"></textarea></label>
-   <div class="row"><button class="btn sm" type="button" id="btnImport">Nhập</button><button class="btn sm" type="button" id="btnExport">Sao chép bản sao lưu</button>${S.mode==='cloud'?'<button class="btn sm" type="button" id="btnLogout">Đăng xuất</button>':''}</div>
+   <div class="row"><button class="btn sm" type="button" id="btnImport">Nhập</button><button class="btn sm" type="button" id="btnExport">Sao chép bản sao lưu</button></div></details>
+   ${S.mode==='cloud'?'<div class="row"><button class="btn sm" type="button" id="btnLogout">Đăng xuất</button></div>':''}
    <p class="hint" id="setMsg" role="status"></p>
    <div class="row"><span class="sp"></span><button class="btn" type="button" id="btnSetClose">Đóng</button><button class="btn dark" type="submit">Lưu cài đặt</button></div>`;
   $('#dlgSet').showModal();
@@ -2016,6 +2090,11 @@ document.addEventListener('click',e=>{
   if(t.dataset.goldsell){openGoldClose(t.dataset.goldsell,'sell');return}
   if(t.dataset.goldgive){openGoldClose(t.dataset.goldgive,'give');return}
   if(t.id==='btnGoldDel'){goldDelete();return}
+  if(t.dataset.gman!=null){openGman(t.dataset.gman||null);return}
+  if(t.id==='btnGmanDel'){gmanDelete();return}
+  if(t.dataset.goldtab){S.goldTab=t.dataset.goldtab;S.animTab=null;renderView();return}
+  if(t.dataset.goldscope){S.goldScope=t.dataset.goldscope;S.animTab=null;renderView();return}
+  if(t.dataset.goldfav){const f=goldFav(),k=t.dataset.goldfav;const n=f.includes(k)?f.filter(x=>x!==k):f.concat(k);try{localStorage.setItem('sts.goldFav',JSON.stringify(n))}catch{}S.animTab=null;renderView();return}
   if(t.id==='btnRecMgr'){openRuleMgr();return}
   if(t.dataset.recedit!=null){openRule(t.dataset.recedit||null);return}
   if(t.dataset.recgo){recGo(t.dataset.recgo);return}

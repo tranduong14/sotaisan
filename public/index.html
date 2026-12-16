@@ -718,7 +718,7 @@ function setLive(on,msg){
 
 /* ---------- render ---------- */
 let rq=0;function queueRender(){if(rq)return;rq=setTimeout(()=>{rq=0;priceRender();setLive(true)},1000)}
-function priceRender(){renderHero();if(['overview','crypto','stock'].includes(S.tab))renderView()}
+function priceRender(){renderHero();if(['overview','crypto','stock','gold'].includes(S.tab))renderView()}
 function render(){renderHero();renderView()}
 const NAV_GROUPS=[
   {id:'cash',label:'Dòng tiền',ic:'wallet',items:['cashflow','bank']},
@@ -1596,7 +1596,7 @@ function goldBoardHTML(){
   return `<div class="card pc gboard"><div class="dhead"><span class="ic">${icon('stock')}</span><span class="lbl">Bảng giá ${tab==='gold'?'vàng · VND/chỉ':tab==='silver'?'bạc':'thế giới'}${ats.length?` <span class="mute">· cập nhật ${esc(String(ats.sort().pop()))}</span>`:''}</span>
     <div class="chips gtabs">${[['gold','Giá vàng'],['silver','Giá bạc'],['world','Thế giới']].map(([k,l])=>`<button type="button" data-goldtab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>
 </div>
-    ${body}<p class="hint" style="margin:0">Mua vào = giá tiệm mua lại của bạn · Bán ra = giá bạn phải trả khi mua. Nguồn: SJC, PNJ, Bảo Tín Minh Châu, vang.today, gold-api.</p></div>`;
+    ${body}<p class="hint" style="margin:0">Mua vào = giá tiệm mua lại của bạn · Bán ra = giá bạn phải trả khi mua. Nguồn: SJC, PNJ, vang.today (DOJI, Phú Quý, Bảo Tín Mạnh Hải), gold-api.</p></div>`;
 }
 function viewGold(){
   const inv=goldLive().filter(l=>l.purpose==='invest'),res=goldLive().filter(l=>l.purpose==='reserved');
@@ -1613,8 +1613,8 @@ function viewGold(){
   const hist=closed.length?`<h3 class="sec">Đã bán / đã trao</h3><div class="card pc"><ul class="glist">${closed.map(l=>`<li class="glot off"><span class="gic">${icon('gold')}</span><span class="gmid"><b>${esc(l.name||goldProdName(l.product))}</b><small>${esc(chi(l.qty))} · mua ${esc(vnd(+l.buy_price))}/chỉ · ${l.status==='sold'?'bán '+esc(vnd(+l.sell_price||0))+'/chỉ':'đã trao'} · ${esc(dFmt(l.sell_day||l.buy_day))}</small></span><span class="gval">${l.status==='sold'?`<small>${plSpan(l.qty*((+l.sell_price||0)-l.buy_price),l.qty*l.buy_price)}</small>`:'<small class="mute">Đã trao</small>'}</span><span class="gact"><button class="btn sm" type="button" data-goldedit="${l.id}">Sửa</button></span></li>`).join('')}</ul>${realized?`<p class="hint">Lời/lỗ đã chốt khi bán: ${plSpan(realized,0)}</p>`:''}</div>`:'';
   return `<div class="vhead"><h2>Vàng</h2><button class="btn dark" type="button" data-goldadd="invest">${icon('plus')}Mua vàng</button></div>
     ${goldStatsHTML()}
-    <div class="duo gduo">${sec('Đầu tư','Tính vào tổng tài sản',inv,'invest')}${sec('Để dành','Chỉ theo dõi',res,'reserved')}</div>
-    ${goldBoardHTML()}${hist}`;
+    ${goldBoardHTML()}
+    <div class="duo gduo">${sec('Đầu tư','Tính vào tổng tài sản',inv,'invest')}${sec('Để dành','Chỉ theo dõi',res,'reserved')}</div>${hist}`;
 }
 /* --- giá vàng thủ công --- */
 const GMDB={

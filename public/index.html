@@ -399,14 +399,21 @@ dialog .row .btn{min-height:44px;min-width:96px;justify-content:center}
 .rok{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--up)}.rok .i{width:14px;height:14px}
 .rlist.mgr{margin:4px 0}
 .duo.gtop{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}@media(max-width:1100px){.duo.gtop{grid-template-columns:1fr}}
-.gstat,.gboard{display:flex;flex-direction:column;gap:12px}.gscope{margin-left:auto}.gscope button,.gboard .chips button{padding:4px 10px;font-size:12px;min-height:0}
-.gtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gstat,.gboard{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}.duo.gduo{align-items:start}.gtabs{margin-left:auto}.gscope{margin-left:auto}.gscope button,.gboard .chips button{padding:4px 10px;font-size:12px;min-height:0}
+.gtiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}@media(max-width:1200px){.gtiles{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.gtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.gtiles .gpl{grid-column:1/-1}}
 .gtile{display:grid;gap:4px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,#F5B301 9%,var(--card));border:1px solid color-mix(in srgb,#F5B301 22%,var(--line))}
 .gtl{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)}.gtl .i{width:15px;height:15px}
 .gtile b{font-size:20px;font-weight:600;white-space:nowrap}.gtile small{font-size:12px;color:var(--mute)}
-.gpl{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;font-weight:600}.gpl span:first-child{display:inline-flex;align-items:center;gap:6px}.gpl .i{width:17px;height:17px}
+.gpl{display:grid;align-content:start;gap:4px;font-weight:600}.gpl .gtl{color:inherit}.gpl span:first-child{display:inline-flex;align-items:center;gap:6px}.gpl .i{width:17px;height:17px}
 .gpl.up{background:color-mix(in srgb,var(--up) 12%,var(--card));color:var(--up)}.gpl.down{background:color-mix(in srgb,var(--down) 12%,var(--card));color:var(--down)}
-.gpl b{margin-left:auto;font-size:17px}.gpill{padding:3px 10px;border-radius:99px;font-size:13px;color:#fff;background:currentColor}.gpl.up .gpill{background:var(--up)}.gpl.down .gpill{background:var(--down)}.gpill{color:#fff!important}
+.gpl b{font-size:20px}.gpl .gpill{justify-self:start}.gpill{padding:3px 10px;border-radius:99px;font-size:13px;color:#fff;background:currentColor}.gpl.up .gpill{background:var(--up)}.gpl.down .gpill{background:var(--down)}.gpill{color:#fff!important}
+.gpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.gpc{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.gpc.fav{border-color:color-mix(in srgb,#E5A50A 45%,var(--line));background:color-mix(in srgb,#F5B301 6%,var(--bg))}
+.gph{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.gpn{display:grid;gap:2px;min-width:0}.gpn b{font-size:14px;font-weight:600}.gpn small{font-size:12px;color:var(--mute)}
+.gpp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gpp span{display:grid;gap:2px}.gpp small{font-size:11.5px;color:var(--mute)}.gpp b{font-size:15px;font-weight:600;white-space:nowrap}
+.gpadd{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--pri);font-weight:500;font-size:14px}.gpadd span{display:grid}.gpadd small{color:var(--mute);font-weight:400;font-size:12px}.gpadd .i{width:18px;height:18px}.gpadd:hover{border-color:var(--pri)}
+.gboard .gtab{max-width:760px}
 .gtab{width:100%;border-collapse:collapse;font-size:14px}.gtab th{font-size:12px;font-weight:500;color:var(--mute);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
 .gtab td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.gtab tr:last-child td{border-bottom:0}.gtab td small{display:block;font-size:11.5px;color:var(--mute)}
 .gtab .r{text-align:right;white-space:nowrap}.gtab .c{text-align:center;width:36px}.gtab tr.fav td:first-child{font-weight:600}
@@ -1570,8 +1577,8 @@ function goldStatsHTML(){
   return `<div class="card pc gstat"><div class="dhead"><span class="ic">${icon('gold')}</span><span class="lbl">Thống kê vàng đang giữ</span>
       <div class="chips gscope">${[['all','Tất cả'],['invest','Đầu tư'],['reserved','Để dành']].map(([k,l])=>`<button type="button" data-goldscope="${k}" aria-pressed="${sc===k}">${l}</button>`).join('')}</div></div>
     <div class="gtiles">${tile('wallet','Tổng chi phí',esc(vnd(g.c)),g.q?'TB/chỉ: '+esc(vnd(g.c/g.q)):'')}${tile('bank','Giá trị hiện tại',esc(vnd(g.v)),g.q?'TB/chỉ: '+esc(vnd(g.v/g.q)):'theo giá tiệm mua lại')}
-      ${tile('gold','Tổng số lượng',esc(chi(g.q)),g.q>=10?'= '+esc(nfQ.format(g.q/10))+' lượng':'')}${tile('history','Tích luỹ',n+' lần',last?'gần nhất '+esc(dFmt(last)):'')}</div>
-    <div class="gpl ${g.pl>=0?'up':'down'}"><span>${g.pl>=0?'↑ Lãi':'↓ Lỗ'}</span><b class="num">${esc(sgn(g.pl))}</b><span class="gpill">${esc((pc>=0?'+':'')+nf2.format(pc))}%</span></div>
+      ${tile('gold','Tổng số lượng',esc(chi(g.q)),g.q>=10?'= '+esc(nfQ.format(g.q/10))+' lượng':'')}${tile('history','Tích luỹ',n+' lần',last?'gần nhất '+esc(dFmt(last)):'')}
+    <div class="gpl gtile ${g.pl>=0?'up':'down'}"><span class="gtl">${g.pl>=0?'↑ Lãi':'↓ Lỗ'}</span><b class="num">${esc(sgn(g.pl))}</b><span class="gpill">${esc((pc>=0?'+':'')+nf2.format(pc))}%</span></div></div>
     ${sc!=='invest'&&goldLive().some(l=>l.purpose==='reserved')?'<p class="hint" style="margin:0">Vàng để dành có trong thống kê này nhưng không cộng vào Tổng tài sản.</p>':''}</div>`;
 }
 function goldBoardHTML(){
@@ -1583,10 +1590,12 @@ function goldBoardHTML(){
     const sjc=goldPx('SJC');
     body=rows.length?`<table class="gtab"><thead><tr><th>Tên</th><th class="r">USD/ounce</th><th class="r">Quy đổi</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="r num">${esc(nf2.format(r.usd))}</td><td class="r num">${esc(vnd(per(r.usd,r.id==='XAU'?3.75:37.5)))}<small>/${r.id==='XAU'?'chỉ':'lượng'}</small></td></tr>`).join('')}</tbody></table>
       ${sjc&&goldPx('XAU')?(()=>{const w=per(goldPx('XAU').usd,3.75),d=sjc.sell-w;return `<p class="hint">Vàng miếng SJC (bán ra) đang ${d>=0?'cao':'thấp'} hơn giá thế giới quy đổi <b>${esc(vnd(Math.abs(d)))}/chỉ</b> (${esc(nf2.format(Math.abs(d)/w*100))}%). Quy đổi theo tỷ giá ${esc(nf.format(f))} ₫/USD, chưa gồm thuế phí.</p>`})():''}`:'<p class="hint">Chưa lấy được giá thế giới.</p>';
-  }else body=rows.length||tab==='gold'?`<table class="gtab"><thead><tr><th>Tên sản phẩm</th><th class="r">Mua vào</th><th class="r">Bán ra</th><th class="c" aria-label="Yêu thích">★</th></tr></thead><tbody>${rows.map(r=>`<tr class="${fav.includes(r.id)?'fav':''}"><td>${esc(r.name)}${r.manual?` <button class="linkbtn" type="button" data-gman="${r.mid}">Sửa</button>`:''}<small>${esc(r.brand)}${r.unit?' · '+esc(r.unit):''}${r.manual&&r.at?' · '+esc(dFmt(String(r.at).slice(0,10))):''}</small></td><td class="r num down">${r.buy?esc(vnd(r.buy)):'—'}</td><td class="r num up">${r.sell?esc(vnd(r.sell)):'—'}</td><td class="c"><button type="button" class="gstar" data-goldfav="${esc(r.id)}" aria-pressed="${fav.includes(r.id)}" aria-label="Đánh dấu yêu thích">${fav.includes(r.id)?'★':'☆'}</button></td></tr>`).join('')}</tbody></table>
-      ${tab==='gold'?`<button class="btn sm gaddman" type="button" data-gman="">${icon('plus')}Thêm giá vàng thủ công (tiệm quen)</button>`:''}`:'<p class="hint">Chưa lấy được giá bạc trong nước (nguồn Bảo Tín Minh Châu đang không phản hồi máy chủ). Tạm xem giá bạc thế giới quy đổi ở tab Thế giới.</p>';
-  return `<div class="card pc gboard"><div class="dhead"><span class="ic">${icon('stock')}</span><span class="lbl">Bảng giá ${tab==='gold'?'vàng · VND/chỉ':tab==='silver'?'bạc':'thế giới'}</span>${ats.length?`<span class="mute gsub">Cập nhật ${esc(String(ats.sort().pop()))}</span>`:''}</div>
-    <div class="chips">${[['gold','Giá vàng'],['silver','Giá bạc'],['world','Thế giới']].map(([k,l])=>`<button type="button" data-goldtab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>
+  }else body=rows.length||tab==='gold'?`<div class="gpgrid">${rows.map(r=>`<div class="gpc ${fav.includes(r.id)?'fav':''}"><div class="gph"><span class="gpn"><b>${esc(r.name)}</b><small>${esc(r.brand)}${r.unit?' · '+esc(r.unit):''}${r.manual&&r.at?' · '+esc(dFmt(String(r.at).slice(0,10))):''}${r.manual?` · <button class="linkbtn" type="button" data-gman="${r.mid}">Sửa</button>`:''}</small></span><button type="button" class="gstar" data-goldfav="${esc(r.id)}" aria-pressed="${fav.includes(r.id)}" aria-label="Đánh dấu yêu thích">${fav.includes(r.id)?'★':'☆'}</button></div>
+        <div class="gpp"><span><small>Mua vào</small><b class="num down">${r.buy?esc(vnd(r.buy)):'—'}</b></span><span><small>Bán ra</small><b class="num up">${r.sell?esc(vnd(r.sell)):'—'}</b></span></div></div>`).join('')}
+        ${tab==='gold'?`<button class="gpc gpadd" type="button" data-gman="">${icon('plus')}<span>Thêm giá vàng thủ công<small>tiệm quen, nhập tay</small></span></button>`:''}</div>`:'<p class="hint">Chưa lấy được giá bạc trong nước (nguồn Bảo Tín Minh Châu đang không phản hồi máy chủ). Tạm xem giá bạc thế giới quy đổi ở tab Thế giới.</p>';
+  return `<div class="card pc gboard"><div class="dhead"><span class="ic">${icon('stock')}</span><span class="lbl">Bảng giá ${tab==='gold'?'vàng · VND/chỉ':tab==='silver'?'bạc':'thế giới'}${ats.length?` <span class="mute">· cập nhật ${esc(String(ats.sort().pop()))}</span>`:''}</span>
+    <div class="chips gtabs">${[['gold','Giá vàng'],['silver','Giá bạc'],['world','Thế giới']].map(([k,l])=>`<button type="button" data-goldtab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>
+</div>
     ${body}<p class="hint" style="margin:0">Mua vào = giá tiệm mua lại của bạn · Bán ra = giá bạn phải trả khi mua. Nguồn: SJC, PNJ, Bảo Tín Minh Châu, vang.today, gold-api.</p></div>`;
 }
 function viewGold(){
@@ -1603,8 +1612,9 @@ function viewGold(){
     <button class="linkbtn" type="button" data-goldadd="${purpose}">${icon('plus')}Thêm ${purpose==='invest'?'vàng đầu tư':'vàng để dành'}</button></div>`};
   const hist=closed.length?`<h3 class="sec">Đã bán / đã trao</h3><div class="card pc"><ul class="glist">${closed.map(l=>`<li class="glot off"><span class="gic">${icon('gold')}</span><span class="gmid"><b>${esc(l.name||goldProdName(l.product))}</b><small>${esc(chi(l.qty))} · mua ${esc(vnd(+l.buy_price))}/chỉ · ${l.status==='sold'?'bán '+esc(vnd(+l.sell_price||0))+'/chỉ':'đã trao'} · ${esc(dFmt(l.sell_day||l.buy_day))}</small></span><span class="gval">${l.status==='sold'?`<small>${plSpan(l.qty*((+l.sell_price||0)-l.buy_price),l.qty*l.buy_price)}</small>`:'<small class="mute">Đã trao</small>'}</span><span class="gact"><button class="btn sm" type="button" data-goldedit="${l.id}">Sửa</button></span></li>`).join('')}</ul>${realized?`<p class="hint">Lời/lỗ đã chốt khi bán: ${plSpan(realized,0)}</p>`:''}</div>`:'';
   return `<div class="vhead"><h2>Vàng</h2><button class="btn dark" type="button" data-goldadd="invest">${icon('plus')}Mua vàng</button></div>
-    <div class="duo gtop">${goldStatsHTML()}${goldBoardHTML()}</div>
-    <div class="duo gduo">${sec('Đầu tư','Tính vào tổng tài sản',inv,'invest')}${sec('Để dành','Chỉ theo dõi',res,'reserved')}</div>${hist}`;
+    ${goldStatsHTML()}
+    <div class="duo gduo">${sec('Đầu tư','Tính vào tổng tài sản',inv,'invest')}${sec('Để dành','Chỉ theo dõi',res,'reserved')}</div>
+    ${goldBoardHTML()}${hist}`;
 }
 /* --- giá vàng thủ công --- */
 const GMDB={

@@ -426,7 +426,7 @@ dialog .row .btn{min-height:44px;min-width:96px;justify-content:center}
 <dialog id="dlgSet"><form id="frmSet"></form></dialog>
 <dialog id="dlgMore" aria-label="Các mục khác"><div class="more" id="moreList"></div></dialog>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/vendor/supabase-2.45.4.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1589,19 +1589,20 @@ $('#authForm').addEventListener('submit',async e=>{e.preventDefault();const m=$(
   location.reload()});
 
 /* ---------- boot ---------- */
+const withTimeout=(p,ms,msg)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg)),ms))]);
 async function boot(){
   let cfg=null;
-  try{const r=await fetch('/api/config',{cache:'no-store'});if(r.ok&&(r.headers.get('content-type')||'').includes('json'))cfg=await r.json()}catch{}
+  try{const r=await withTimeout(fetch('/api/config',{cache:'no-store'}),10000,'timeout');if(r.ok&&(r.headers.get('content-type')||'').includes('json'))cfg=await r.json()}catch{}
   if(!cfg)S.mode='demo';
   else if(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase){S.mode='cloud';S.sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey)}
   else S.mode='local';
   if(S.mode==='demo')alertBanner(window.SEED?'Bản xem trước với số liệu từ sheet “Tài chính 2026”. Giá cố định theo sheet và không lưu thay đổi; khi triển khai lên Vercel + Supabase, giá sẽ cập nhật trực tiếp.':'Bản xem trước với dữ liệu mẫu. Triển khai lên Vercel + Supabase để dùng thật.');
   if(S.mode==='local')alertBanner('Chưa cấu hình Supabase — dữ liệu đang lưu trong trình duyệt này. Thêm biến SUPABASE_URL và SUPABASE_ANON_KEY trên Vercel để đồng bộ.');
   if(S.mode==='cloud'){
-    const {data}=await S.sb.auth.getSession();
+    let data;try{({data}=await withTimeout(S.sb.auth.getSession(),15000,'Kết nối Supabase quá lâu'))}catch(ex){route();renderHero();setLive(false,'Mất kết nối');alertBanner('Không kết nối được máy chủ ('+(ex.message||ex)+'). Kiểm tra mạng rồi tải lại trang.');return}
     if(!data.session){$('#app').style.display='none';document.body.classList.add('authmode');setLive(false,'Chưa đăng nhập');setTimeout(()=>$('#authEmail').focus(),50);return}
     S.user=data.session.user}
-  try{await DB.load()}catch(ex){alertBanner('Không tải được dữ liệu: '+(ex.message||ex)+'. Đã chạy file supabase/schema.sql chưa?')}
+  try{await withTimeout(DB.load(),20000,'Tải dữ liệu quá lâu')}catch(ex){alertBanner('Không tải được dữ liệu: '+(ex.message||ex)+'. Đã chạy file supabase/schema.sql chưa?')}
   if(S.mode!=='demo'&&!S.assets.length)alertBanner('Chưa có dữ liệu. Vào Cài đặt → Nhập, chọn file data/tai-chinh-2026.json để đưa toàn bộ số liệu từ sheet vào.');
   route();renderHero();setLive(S.mode==='demo');
   if(S.mode!=='demo'){await refreshPrices();startPolling()}

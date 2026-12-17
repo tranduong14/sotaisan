@@ -75,6 +75,19 @@ pre,.scroll{overflow-x:auto}
 @media (max-width:600px){td.ycat{display:none!important}}
 .dhead .lg{flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:760px){.dhead{flex-wrap:wrap}.dhead .lg{width:100%;justify-content:flex-start;margin:4px 0 0}}
+.more .mhead{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 6px;font-size:17px}
+.more .mhead .iconbtn{min-height:36px;min-width:36px;padding:0;justify-content:center}
+.more .msec{display:grid;gap:6px;margin-top:4px}
+.more .mlbl{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:12.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.more .mlbl svg{width:15px;height:15px}
+.more .mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.more .mtile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:66px;padding:8px 4px;border-radius:12px;background:var(--muted);border:1px solid transparent;font-size:12.5px;font-weight:500;line-height:1.25;text-align:center;-webkit-tap-highlight-color:transparent}
+.more .mtile svg{width:22px;height:22px;color:var(--mute)}
+.more .mtile:active{transform:scale(.97)}
+.more .mtile:focus-visible{outline:2px solid var(--ring)}
+.more .mtile[aria-current=page]{background:color-mix(in srgb,var(--pri) 13%,transparent);border-color:color-mix(in srgb,var(--pri) 40%,transparent);color:var(--pri)}
+.more .mtile[aria-current=page] svg{color:var(--pri)}
+@media (min-width:600px){.more .mgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -543,6 +556,7 @@ Object.assign(IC,{
  cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
  pie:'<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>'});
 IC.yearly='<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx=".5"/><rect x="12" y="8" width="3" height="10" rx=".5"/><rect x="17" y="5" width="3" height="13" rx=".5"/>';
+IC.x='<path d="M18 6 6 18M6 6l12 12"/>';
 IC.alert='<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>';
 const KICON=[[/^đầu năm/i,'calendar'],[/^thay đổi trong/i,'activity'],[/^tháng tăng/i,'stock'],[/^(hiện tại|cuối năm)$/i,'wallet'],[/^thu trong/i,'stock'],[/^chi trong/i,'cashflow'],[/còn lại/i,'wallet'],[/trung bình/i,'calendar'],[/chủ động/i,'activity'],[/đang giữ/i,'stock'],[/đã chốt/i,'check'],[/tỷ giá|lãi suất|lãi .*tháng|lãi tiết kiệm/i,'rate'],[/tiền sẵn/i,'cash'],[/hạn/i,'calendar'],[/số lệnh/i,'trades'],[/cho vay/i,'loan'],[/nợ|chưa trả/i,'receivable'],[/tài khoản/i,'bank'],[/coin/i,'crypto'],[/cổ phiếu/i,'stock']];
 const kicon=l=>{for(const [re,k] of KICON)if(re.test(l))return k;return 'wallet'};
@@ -741,6 +755,16 @@ function navHTML(tl,cur,more){
     h+=`<div class="ngrp${closed?' closed':''}${active?' act':''}">${more?`<div class="nhead">${icon(g.ic)}<span>${g.label}</span></div>`
       :`<button type="button" class="nhead" data-navgrp="${g.id}" aria-expanded="${!closed}">${icon(g.ic)}<span>${g.label}</span><svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`}<div class="nitems">${its.map(link).join('')}</div></div>`}
   return h}
+function moreHTML(tl,cur){
+  const lab=Object.fromEntries(tl);
+  const tile=k=>`<a class="mtile" href="#${k}" ${cur(k)}>${icon(k)}<span>${esc(lab[k])}</span></a>`;
+  const sec=(ic,label,inner)=>`<section class="msec"><div class="mlbl">${ic?icon(ic):''}<span>${label}</span></div><div class="mgrid">${inner}</div></section>`;
+  let h=`<div class="mhead"><b>Menu</b><button type="button" class="iconbtn" data-closemore aria-label="Đóng menu">${icon('x')}</button></div>`;
+  h+=sec('overview','Chung',tile('overview'));
+  for(const g of NAV_GROUPS){const its=g.items.filter(k=>lab[k]);if(its.length)h+=sec(g.ic,g.label,its.map(tile).join(''))}
+  let sys=`<button type="button" class="mtile" id="btnSettings3">${icon('settings')}<span>Cài đặt</span></button>`;
+  if(typeof lockOn==='function'&&lockOn())sys+=`<button type="button" class="mtile" id="btnLockNow">${icon('lock')}<span>Khoá app</span></button>`;
+  return h+sec('settings','Hệ thống',sys)}
 function tabList(){const t=[['overview','Tổng quan'],['cashflow','Thu chi'],['crypto','Crypto'],['stock','Chứng khoán'],['gold','Vàng'],['bank','Ngân hàng'],['receivable','Tiền nợ'],['loan','Cho vay'],['savings','Quỹ cho con']];
   if(S.assets.some(a=>a.type==='debt')||S.tab==='debt')t.push(['debt','Bạn đang nợ']);
   t.push(['trades','Giao dịch'],['yearly','Tổng hợp năm'],['history','Lịch sử']);return t}
@@ -888,8 +912,8 @@ function renderView(){
   $('#tabs').innerHTML=navHTML(tl,cur,null);
   const main=['overview','cashflow','crypto','stock'];const inMore=!main.includes(S.tab);
   $('#bnav').innerHTML=main.map(k=>`<a href="#${k}" ${cur(k)}>${icon(k)}<span>${tl.find(t=>t[0]===k)[1]}</span></a>`).join('')+
-    `<button type="button" id="btnMoreNav" ${inMore?'aria-current="page"':''} aria-haspopup="dialog">${icon('more')}<span>${inMore?esc(tl.find(t=>t[0]===S.tab)?.[1]||'Khác'):'Khác'}</span></button>`;
-  $('#moreList').innerHTML=navHTML(tl,cur,main)+`<div class="ngrp"><div class="nhead">Hệ thống</div><div class="nitems"><button type="button" id="btnSettings3">${icon('settings')}<span>Cài đặt</span></button></div></div>`;
+    `<button type="button" id="btnMoreNav" ${inMore?'aria-current="page"':''} aria-haspopup="dialog">${icon('more')}<span>${inMore?esc(tl.find(t=>t[0]===S.tab)?.[1]||'Menu'):'Menu'}</span></button>`;
+  $('#moreList').innerHTML=moreHTML(tl,cur);
   $('#hero').style.display=(S.tab==='overview'||S.tab==='history')?'':'none';
   if(S.tab==='overview'||S.tab==='history')drawChart();
   const v=$('#view');
@@ -2128,6 +2152,8 @@ document.addEventListener('click',e=>{
   if(t.id==='btnMore'){S.histAll=true;renderView()}
   if(t.id==='btnSettings'||t.id==='btnSettings2'||t.id==='btnSettings3'){$('#dlgMore').open&&$('#dlgMore').close();openSettings()}
   if(t.id==='btnMoreNav'){$('#dlgMore').showModal();return}
+  if(t.dataset.closemore!==undefined){$('#dlgMore').close();return}
+  if(t.id==='btnLockNow'){$('#dlgMore').close();lockNow();return}
   if(t.id==='btnSetClose')$('#dlgSet').close();
   if(t.id==='btnImport')doImport();
   if(t.id==='btnSnap'){if(S.mode==='demo'){t.textContent='Chỉ hoạt động khi đã triển khai';return}autoSnap(true).then(()=>{render();ok('Đã chốt sổ hôm nay: '+vnd(totals().net)+'.')})}

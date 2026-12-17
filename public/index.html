@@ -509,12 +509,12 @@ dialog .row .btn{min-height:44px;min-width:96px;justify-content:center}
 .more .mhead{display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px;font-size:16px}
 .more .mhead .iconbtn{min-height:32px;min-width:32px;padding:0;justify-content:center}
 .more .mwrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row dense;gap:10px 6px}
-.more .msec{grid-column:span var(--n);display:grid;gap:4px;min-width:0}
+.more .msec{grid-column:span var(--n);display:grid;grid-template-rows:auto 68px;gap:4px;min-width:0;align-self:start}
 .more .mlbl{padding:0 2px;font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .more .mgrid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
-.more .mtile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;padding:6px 2px;border-radius:11px;background:var(--muted);border:1px solid transparent;font-size:12px;font-weight:500;line-height:1.2;text-align:center;-webkit-tap-highlight-color:transparent}
+.more .mtile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:68px;padding:6px 3px;border-radius:12px;background:var(--muted);border:1px solid transparent;font-size:12px;font-weight:500;line-height:1.2;text-align:center;-webkit-tap-highlight-color:transparent}
 .more .mtile svg{width:20px;height:20px;color:var(--mute);flex:none}
-.more .mtile span{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.more .mtile span{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.4em;display:-webkit-box;align-content:center}
 .more .mtile:active{transform:scale(.97)}
 .more .mtile:focus-visible{outline:2px solid var(--ring)}
 .more .mtile[aria-current=page]{background:color-mix(in srgb,var(--pri) 13%,transparent);border-color:color-mix(in srgb,var(--pri) 40%,transparent);color:var(--pri)}
@@ -747,7 +747,9 @@ async function autoSnap(force){
 }
 function setLive(on,msg){
   const txt=S.mode==='demo'?'Bản xem trước':on?'Trực tiếp · '+new Date(S.prices.at||Date.now()).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):(msg||'Ngoại tuyến');
-  for(const [d,t] of [['#liveDot','#liveTxt'],['#liveDot2','#liveTxt2']]){$(d).className='dot'+(on?' live':'');$(t).textContent=txt}}
+  const short=S.mode==='demo'?'Xem trước':on?'Trực tiếp':(msg||'Ngoại tuyến');
+  for(const [d,t,x] of [['#liveDot','#liveTxt',txt],['#liveDot2','#liveTxt2',short]]){$(d).className='dot'+(on?' live':'');$(t).textContent=x}
+  $('#liveDot2').parentElement.title=txt}
 
 /* ---------- render ---------- */
 let rq=0;function queueRender(){if(rq)return;rq=setTimeout(()=>{rq=0;priceRender();setLive(true)},1000)}

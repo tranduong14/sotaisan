@@ -75,19 +75,8 @@ pre,.scroll{overflow-x:auto}
 @media (max-width:600px){td.ycat{display:none!important}}
 .dhead .lg{flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:760px){.dhead{flex-wrap:wrap}.dhead .lg{width:100%;justify-content:flex-start;margin:4px 0 0}}
-.more .mhead{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 6px;font-size:17px}
-.more .mhead .iconbtn{min-height:36px;min-width:36px;padding:0;justify-content:center}
-.more .msec{display:grid;gap:6px;margin-top:4px}
-.more .mlbl{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:12.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-.more .mlbl svg{width:15px;height:15px}
-.more .mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.more .mtile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:66px;padding:8px 4px;border-radius:12px;background:var(--muted);border:1px solid transparent;font-size:12.5px;font-weight:500;line-height:1.25;text-align:center;-webkit-tap-highlight-color:transparent}
-.more .mtile svg{width:22px;height:22px;color:var(--mute)}
-.more .mtile:active{transform:scale(.97)}
-.more .mtile:focus-visible{outline:2px solid var(--ring)}
-.more .mtile[aria-current=page]{background:color-mix(in srgb,var(--pri) 13%,transparent);border-color:color-mix(in srgb,var(--pri) 40%,transparent);color:var(--pri)}
-.more .mtile[aria-current=page] svg{color:var(--pri)}
-@media (min-width:600px){.more .mgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -505,6 +494,31 @@ dialog .row .btn{min-height:44px;min-width:96px;justify-content:center}
 #frmErr:not(:empty),#setMsg:not(:empty){color:var(--down)}
 .field input[type=file]{height:auto!important;line-height:normal!important;padding:10px 12px!important;font-size:14px!important}
 .field input[type=file]::file-selector-button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--muted);color:var(--fg);border-radius:8px;padding:6px 12px;margin-right:10px;cursor:pointer}
+@media(max-width:600px){
+ #view .vhead .btn{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;height:auto;min-height:54px;padding:6px 4px;font-size:12.5px;line-height:1.2;white-space:normal;text-align:center}
+ #view .vhead .btn svg{width:18px;height:18px}
+ #view .kpis>div,#view .cards button{padding:11px 12px;gap:2px}
+ #view .kh,#view .cards .ct{gap:7px;font-size:12px;min-width:0}
+ #view .kh .ic,#view .cards .ct span.ic{width:22px;height:22px;border-radius:6px;flex:none}
+ #view .kh .ic svg,#view .cards .ct svg.i{width:13px;height:13px}
+ #view .kh .lbl,#view .cards .ct{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #view .kpis b{margin:6px 0 0}
+ #view .cards b{margin-top:4px}
+ #view .kpis>div>.lbl,#view .cards button>.lbl{font-size:11.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.more{padding:10px 12px calc(12px + env(safe-area-inset-bottom))!important}
+.more .mhead{display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px;font-size:16px}
+.more .mhead .iconbtn{min-height:32px;min-width:32px;padding:0;justify-content:center}
+.more .mwrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row dense;gap:10px 6px}
+.more .msec{grid-column:span var(--n);display:grid;gap:4px;min-width:0}
+.more .mlbl{padding:0 2px;font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more .mgrid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.more .mtile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;padding:6px 2px;border-radius:11px;background:var(--muted);border:1px solid transparent;font-size:12px;font-weight:500;line-height:1.2;text-align:center;-webkit-tap-highlight-color:transparent}
+.more .mtile svg{width:20px;height:20px;color:var(--mute);flex:none}
+.more .mtile span{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.more .mtile:active{transform:scale(.97)}
+.more .mtile:focus-visible{outline:2px solid var(--ring)}
+.more .mtile[aria-current=page]{background:color-mix(in srgb,var(--pri) 13%,transparent);border-color:color-mix(in srgb,var(--pri) 40%,transparent);color:var(--pri)}
+.more .mtile[aria-current=page] svg{color:var(--pri)}
 </style>
 <div id="toast" class="toast" role="status" hidden></div>
 <nav class="bnav" id="bnav" aria-label="Điều hướng chính"></nav>
@@ -758,13 +772,13 @@ function navHTML(tl,cur,more){
 function moreHTML(tl,cur){
   const lab=Object.fromEntries(tl);
   const tile=k=>`<a class="mtile" href="#${k}" ${cur(k)}>${icon(k)}<span>${esc(lab[k])}</span></a>`;
-  const sec=(ic,label,inner)=>`<section class="msec"><div class="mlbl">${ic?icon(ic):''}<span>${label}</span></div><div class="mgrid">${inner}</div></section>`;
+  const sec=(ic,label,inner,n)=>`<section class="msec" style="--n:${Math.min(4,n)}"><div class="mlbl"><span>${label}</span></div><div class="mgrid">${inner}</div></section>`;
   let h=`<div class="mhead"><b>Menu</b><button type="button" class="iconbtn" data-closemore aria-label="Đóng menu">${icon('x')}</button></div>`;
-  h+=sec('overview','Chung',tile('overview'));
-  for(const g of NAV_GROUPS){const its=g.items.filter(k=>lab[k]);if(its.length)h+=sec(g.ic,g.label,its.map(tile).join(''))}
+  let body=sec('overview','Chung',tile('overview'),1);
+  for(const g of NAV_GROUPS){const its=g.items.filter(k=>lab[k]);if(its.length)body+=sec(g.ic,({goals:'Mục tiêu',debt:'Cho vay & nợ'})[g.id]||g.label,its.map(tile).join(''),its.length)}
   let sys=`<button type="button" class="mtile" id="btnSettings3">${icon('settings')}<span>Cài đặt</span></button>`;
   if(typeof lockOn==='function'&&lockOn())sys+=`<button type="button" class="mtile" id="btnLockNow">${icon('lock')}<span>Khoá app</span></button>`;
-  return h+sec('settings','Hệ thống',sys)}
+  return h+`<div class="mwrap">${body}${sec('settings','Hệ thống',sys,sys.split('mtile').length-1)}</div>`}
 function tabList(){const t=[['overview','Tổng quan'],['cashflow','Thu chi'],['crypto','Crypto'],['stock','Chứng khoán'],['gold','Vàng'],['bank','Ngân hàng'],['receivable','Tiền nợ'],['loan','Cho vay'],['savings','Quỹ cho con']];
   if(S.assets.some(a=>a.type==='debt')||S.tab==='debt')t.push(['debt','Bạn đang nợ']);
   t.push(['trades','Giao dịch'],['yearly','Tổng hợp năm'],['history','Lịch sử']);return t}

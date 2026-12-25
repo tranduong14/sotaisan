@@ -1,0 +1,5 @@
+# thư viện bên thứ ba đã nén — không phải code của app
+public/vendor/
+graphify-out/
+node_modules/
+data/

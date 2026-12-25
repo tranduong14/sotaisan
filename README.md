@@ -65,3 +65,18 @@ Muốn tự viết JSON cho dữ liệu khác thì dùng dạng:
 - Sheet dùng tỷ giá cố định 26.000; app mặc định lấy giá USDT/VND thị trường. Muốn giống sheet thì vào Cài đặt đặt tỷ giá 26000.
 - Gói Vercel Hobby cho phép cron 1 lần/ngày — đủ cho chốt sổ hằng ngày. Khi bạn mở app, sổ hôm nay cũng được cập nhật mỗi 10 phút.
 - Anon key là khoá công khai; dữ liệu được bảo vệ bằng Row Level Security (mỗi tài khoản chỉ đọc/ghi dữ liệu của mình). Không bao giờ đưa `service_role key` vào `public/`.
+
+## Graphify (sơ đồ code cho AI)
+
+Repo có sẵn sơ đồ code ở `graphify-out/` (mở `graphify-out/graph.html` để xem trực quan, `GRAPH_REPORT.md` để đọc tóm tắt). Code app nằm ở `public/app.js`.
+
+Cài trên máy (một lần):
+
+```bash
+uv tool install "graphifyy[sql,mcp]"   # hoặc: pipx install "graphifyy[sql,mcp]"
+cd sotaisan
+graphify claude install                # Claude Code đọc sơ đồ trước khi tìm code
+graphify hook install                  # tự cập nhật sơ đồ sau mỗi commit
+```
+
+Cập nhật tay sau khi sửa code: `graphify update .` (không tốn API).

@@ -40,9 +40,10 @@ Object.assign(IC,{
  cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
  pie:'<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>'});
 IC.yearly='<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx=".5"/><rect x="12" y="8" width="3" height="10" rx=".5"/><rect x="17" y="5" width="3" height="13" rx=".5"/>';
+IC.goals='<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>';
 IC.x='<path d="M18 6 6 18M6 6l12 12"/>';
 IC.alert='<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>';
-const KICON=[[/^đầu năm/i,'calendar'],[/^thay đổi trong/i,'activity'],[/^tháng tăng/i,'stock'],[/^(hiện tại|cuối năm)$/i,'wallet'],[/^thu trong/i,'stock'],[/^chi trong/i,'cashflow'],[/còn lại/i,'wallet'],[/trung bình/i,'calendar'],[/chủ động/i,'activity'],[/đang giữ/i,'stock'],[/đã chốt/i,'check'],[/tỷ giá|lãi suất|lãi .*tháng|lãi tiết kiệm/i,'rate'],[/tiền sẵn/i,'cash'],[/hạn/i,'calendar'],[/số lệnh/i,'trades'],[/cho vay/i,'loan'],[/nợ|chưa trả/i,'receivable'],[/tài khoản/i,'bank'],[/coin/i,'crypto'],[/cổ phiếu/i,'stock']];
+const KICON=[[/^tiến độ/i,'goals'],[/^đúng hạn/i,'check'],[/^đã qua/i,'calendar'],[/^đầu năm/i,'calendar'],[/^thay đổi trong/i,'activity'],[/^tháng tăng/i,'stock'],[/^(hiện tại|cuối năm)$/i,'wallet'],[/^thu trong/i,'stock'],[/^chi trong/i,'cashflow'],[/còn lại/i,'wallet'],[/trung bình/i,'calendar'],[/chủ động/i,'activity'],[/đang giữ/i,'stock'],[/đã chốt/i,'check'],[/tỷ giá|lãi suất|lãi .*tháng|lãi tiết kiệm/i,'rate'],[/tiền sẵn/i,'cash'],[/hạn/i,'calendar'],[/số lệnh/i,'trades'],[/cho vay/i,'loan'],[/nợ|chưa trả/i,'receivable'],[/tài khoản/i,'bank'],[/coin/i,'crypto'],[/cổ phiếu/i,'stock']];
 const kicon=l=>{for(const [re,k] of KICON)if(re.test(l))return k;return 'wallet'};
 const icon=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
 const STATUS={receivable:['Chưa trả','Đã trả'],loan:['Đang vay','Đã trả'],debt:['Đang nợ','Đã trả']};
@@ -50,7 +51,7 @@ const ORDER=['crypto','stock','bank','receivable','loan','savings','debt'];
 const RANGES=[[30,'30 ngày'],[90,'90 ngày'],[180,'6 tháng'],[365,'1 năm'],[0,'Tất cả']];
 const LIQUID=['crypto','stock','bank'];
 
-const S={mode:'demo',sb:null,user:null,assets:[],snaps:[],logs:[],trades:[],cashflows:[],recurring:[],budgets:[],gold:[],goldManual:[],cfMonth:null,yrYear:null,cfScope:'all',cfView:'month',cfBar:(()=>{try{return localStorage.getItem('cfBar')}catch{return null}})(),cfYear:null,
+const S={mode:'demo',sb:null,user:null,assets:[],snaps:[],logs:[],trades:[],cashflows:[],recurring:[],budgets:[],goals:[],gold:[],goldManual:[],cfMonth:null,yrYear:null,cfScope:'all',cfView:'month',cfBar:(()=>{try{return localStorage.getItem('cfBar')}catch{return null}})(),cfYear:null,
   prices:{crypto:{},stock:{},gold:null,usdVnd:null,at:null},
   set:{usdVnd:'',interval:15},tab:'overview',range:0,prev:{},histAll:false};
 
@@ -104,14 +105,14 @@ function totals(){const t={};for(const k of ORDER)t[k]=0;
 /* ---------- storage ---------- */
 const LS='so-tai-san.v2';
 const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS))}catch{return null}};
-const lsSave=()=>{if(S.mode==='demo')return;try{localStorage.setItem(LS,JSON.stringify({assets:S.assets,snaps:S.snaps,logs:S.logs,trades:S.trades,cashflows:S.cashflows,recurring:S.recurring,budgets:S.budgets,gold:S.gold,goldManual:S.goldManual,set:S.set}))}catch{}};
+const lsSave=()=>{if(S.mode==='demo')return;try{localStorage.setItem(LS,JSON.stringify({assets:S.assets,snaps:S.snaps,logs:S.logs,trades:S.trades,cashflows:S.cashflows,recurring:S.recurring,budgets:S.budgets,goals:S.goals,gold:S.gold,goldManual:S.goldManual,set:S.set}))}catch{}};
 const lsSaveSet=()=>{try{const d=lsGet()||{};d.set=S.set;localStorage.setItem(LS,JSON.stringify(d))}catch{}};
 const strip=o=>{const x={...o};delete x.id;delete x.user_id;delete x.created_at;return x};
 const DB={
   async load(){
     if(S.mode==='cloud'){
       const sb=S.sb;
-      const [a,s,l,t,cf,rc,bg,gl,gm]=await Promise.all([
+      const [a,s,l,t,cf,rc,bg,gl,gm,go]=await Promise.all([
         sb.from('assets').select('*').order('created_at'),
         sb.from('snapshots').select('*').order('day'),
         sb.from('logs').select('*').order('created_at',{ascending:false}).limit(300),
@@ -120,13 +121,14 @@ const DB={
         sb.from('cf_recurring').select('*').order('dom'),
         sb.from('cf_budgets').select('category,amount'),
         sb.from('gold_lots').select('*').order('buy_day'),
-        sb.from('gold_manual').select('*').order('name')]);
+        sb.from('gold_manual').select('*').order('name'),
+        sb.from('goals').select('*').order('created_at')]);
       for(const r of [a,s,l,t])if(r.error)throw r.error;
-      S.assets=a.data;S.snaps=s.data;S.logs=l.data;S.trades=t.data;S.cashflows=cf.error?[]:cf.data;if(cf.error)console.warn(cf.error);S.recurring=rc.error?[]:rc.data;S.budgets=bg.error?[]:bg.data;S.gold=gl.error?[]:gl.data;S.goldManual=gm.error?[]:gm.data;
+      S.assets=a.data;S.snaps=s.data;S.logs=l.data;S.trades=t.data;S.cashflows=cf.error?[]:cf.data;if(cf.error)console.warn(cf.error);S.recurring=rc.error?[]:rc.data;S.budgets=bg.error?[]:bg.data;S.gold=gl.error?[]:gl.data;S.goldManual=gm.error?[]:gm.data;S.goals=go.error?[]:go.data;if(go.error)console.warn(go.error);
       const st=lsGet();if(st?.set)S.set=st.set;
     }else if(S.mode==='local'){
       const d=lsGet();
-      if(d){S.assets=d.assets||[];S.snaps=d.snaps||[];S.logs=d.logs||[];S.trades=d.trades||[];S.cashflows=d.cashflows||[];S.recurring=d.recurring||[];S.budgets=d.budgets||[];S.gold=d.gold||[];S.goldManual=d.goldManual||[];if(d.set)S.set=d.set}
+      if(d){S.assets=d.assets||[];S.snaps=d.snaps||[];S.logs=d.logs||[];S.trades=d.trades||[];S.cashflows=d.cashflows||[];S.recurring=d.recurring||[];S.budgets=d.budgets||[];S.goals=d.goals||[];S.gold=d.gold||[];S.goldManual=d.goldManual||[];if(d.set)S.set=d.set}
     }else seed();
   },
   async saveAsset(a){
@@ -223,13 +225,13 @@ function setLive(on,msg){
 
 /* ---------- render ---------- */
 let rq=0;function queueRender(){if(rq)return;rq=setTimeout(()=>{rq=0;priceRender();setLive(true)},1000)}
-function priceRender(){renderHero();if(['overview','crypto','stock','gold'].includes(S.tab))renderView()}
+function priceRender(){renderHero();if(['overview','crypto','stock','gold','goals'].includes(S.tab))renderView()}
 function render(){renderHero();renderView()}
 const NAV_GROUPS=[
   {id:'cash',label:'Dòng tiền',ic:'wallet',items:['cashflow','bank']},
   {id:'invest',label:'Đầu tư',ic:'stock',items:['crypto','stock','gold','trades']},
   {id:'debt',label:'Cho vay & nợ',ic:'loan',items:['receivable','loan','debt']},
-  {id:'goals',label:'Quỹ & mục tiêu',ic:'savings',items:['savings']},
+  {id:'goals',label:'Quỹ & mục tiêu',ic:'goals',items:['goals','savings']},
   {id:'report',label:'Báo cáo',ic:'history',items:['yearly','history']}];
 const navCollapsed=()=>{try{return JSON.parse(localStorage.getItem('sts.nav')||'{}')}catch{return {}}};
 function navHTML(tl,cur,more){
@@ -251,7 +253,7 @@ function moreHTML(tl,cur){
   let sys=`<button type="button" class="mtile" id="btnSettings3">${icon('settings')}<span>Cài đặt</span></button>`;
   if(typeof lockOn==='function'&&lockOn())sys+=`<button type="button" class="mtile" id="btnLockNow">${icon('lock')}<span>Khoá app</span></button>`;
   return h+`<div class="mwrap">${body}${sec('settings','Hệ thống',sys,sys.split('mtile').length-1)}</div>`}
-function tabList(){const t=[['overview','Tổng quan'],['cashflow','Thu chi'],['crypto','Crypto'],['stock','Chứng khoán'],['gold','Vàng'],['bank','Ngân hàng'],['receivable','Tiền nợ'],['loan','Cho vay'],['savings','Quỹ cho con']];
+function tabList(){const t=[['overview','Tổng quan'],['cashflow','Thu chi'],['crypto','Crypto'],['stock','Chứng khoán'],['gold','Vàng'],['bank','Ngân hàng'],['receivable','Tiền nợ'],['loan','Cho vay'],['goals','Mục tiêu năm'],['savings','Quỹ cho con']];
   if(S.assets.some(a=>a.type==='debt')||S.tab==='debt')t.push(['debt','Bạn đang nợ']);
   t.push(['trades','Giao dịch'],['yearly','Tổng hợp năm'],['history','Lịch sử']);return t}
 
@@ -403,7 +405,7 @@ function renderView(){
   $('#hero').style.display=(S.tab==='overview'||S.tab==='history')?'':'none';
   if(S.tab==='overview'||S.tab==='history')drawChart();
   const v=$('#view');
-  v.innerHTML=S.tab==='cashflow'?viewCashflow():S.tab==='overview'?viewOverview():S.tab==='history'?viewHistory():S.tab==='yearly'?viewYearly():S.tab==='trades'?viewTrades():S.tab==='gold'?viewGold():S.tab==='savings'?viewSavings():viewType(S.tab);
+  v.innerHTML=S.tab==='cashflow'?viewCashflow():S.tab==='overview'?viewOverview():S.tab==='history'?viewHistory():S.tab==='yearly'?viewYearly():S.tab==='trades'?viewTrades():S.tab==='gold'?viewGold():S.tab==='goals'?viewGoals():S.tab==='savings'?viewSavings():viewType(S.tab);
   if(S.animTab!==S.tab){S.animTab=S.tab;let n=0;v.querySelectorAll('.vhead,.kpis>div,.cards>button,.tbl,.plan,.logs,.empty,h3.sec').forEach(el=>{el.classList.add('rise');el.style.setProperty('--i',Math.min(n++,12))})}
   if(S.tab==='crypto'||S.tab==='stock')drawSeries(S.tab);
   if(S.tab==='cashflow'){drawCfBars();drawCfYear()}
@@ -437,7 +439,7 @@ function viewOverview(){
     ${kpi('Lãi/lỗ đang giữ',esc(sgn(val-cost)),cost?esc(pct((val-cost)/cost*100)):'',cls(val-cost))}
     ${kpi('Lãi/lỗ đã chốt '+new Date().getFullYear(),esc(sgn(realized())),'',cls(realized()))}
   </div>
-  <div class="cards ${t.debt||S.gold.length?'n4':''}">${cards}</div>`;
+  <div class="cards ${t.debt||S.gold.length?'n4':''}">${cards}</div>${goalsMini()}`;
 }
 
 function rowBtn(a){return `<td class="act"><button class="btn sm" type="button" data-edit="${a.id}">Sửa</button></td>`}
@@ -739,6 +741,7 @@ async function submitEdit(e){
   if(f.dataset.mode==='gman')return submitGman();
   if(f.dataset.mode==='goldsell')return submitGoldClose();
   if(f.dataset.mode==='rule')return submitRule();
+  if(f.dataset.mode==='goal')return submitGoal();
   if(f.dataset.mode==='rules'){$('#dlg').close();return}
   unmaskMoney(f);
   const id=f.dataset.id,type=f.dataset.type,cash=f.dataset.cash==='1';
@@ -1555,6 +1558,156 @@ async function submitReconcile(){
 }
 
 /* ---------- settings ---------- */
+/* ================= MỤC TIÊU NĂM ================= */
+/* Mỗi mục tiêu là một con số + hạn. Tiến độ tự tính từ số liệu trong app, chỉ 'custom' nhập tay. */
+const GOAL_KINDS={
+  net:{label:'Tổng tài sản',ic:'wallet',c:'#3ECF8E',tl:'Tổng tài sản muốn đạt',desc:'Tài sản thực cuối năm đạt mức bạn đặt. Tính từ mốc đầu năm.'},
+  emergency:{label:'Quỹ dự phòng',ic:'bank',c:'#3B82F6',tl:'Số tiền quỹ cần có',desc:'Tiền để riêng trong ngân hàng, đủ sống 3–6 tháng khi có việc gấp.'},
+  save:{label:'Tiền để dành',ic:'cashflow',c:'#FACC15',tl:'Số tiền muốn để dành cả năm',desc:'Tổng thu trừ tổng chi trong năm, lấy từ sổ Thu chi.'},
+  collect:{label:'Thu hồi nợ',ic:'receivable',c:'#A78BFA',tl:'Số tiền muốn thu về',desc:'Tiền người khác nợ và tiền cho vay giảm được so với đầu năm.'},
+  payoff:{label:'Trả bớt nợ',ic:'debt',c:'#F87171',tl:'Số nợ muốn trả bớt',desc:'Số bạn đang nợ giảm được so với đầu năm.'},
+  child:{label:'Quỹ cho con',ic:'savings',c:'#22D3EE',tl:'Số dư quỹ muốn đạt',desc:'Số dư quỹ tiết kiệm cho con, tính riêng với tổng tài sản.'},
+  invest:{label:'Đầu tư',ic:'stock',c:'#F7931A',tl:'Giá trị danh mục muốn đạt',desc:'Crypto, chứng khoán và vàng đầu tư. Lên xuống theo giá thị trường.'},
+  custom:{label:'Mua sắm / khác',ic:'calendar',c:'#F472B6',tl:'Số tiền cần có',desc:'Mua xe, du lịch, học phí… Bạn tự cập nhật số đã có.'}};
+const GOAL_DELTA=['net','invest'],GOAL_DROP=['collect','payoff'];
+const goalYear=()=>S.goalYear||(S.goalYear=Math.max(+today().slice(0,4),+cfStart().slice(0,4)));
+const goalsOf=y=>S.goals.filter(g=>+g.year===y).sort((a,b)=>Object.keys(GOAL_KINDS).indexOf(a.kind)-Object.keys(GOAL_KINDS).indexOf(b.kind)||((a.created_at||'')<(b.created_at||'')?-1:1));
+const goalPick=(k,s)=>!s?0:k==='net'?+s.total||0:k==='invest'?(+s.crypto||0)+(+s.stock||0)+(+s.gold||0):k==='collect'?(+s.receivable||0)+(+s.loan||0):k==='payoff'?+s.debt||0:k==='child'?+s.savings||0:0;
+/* mốc đầu năm và số hiện tại của năm y: năm chưa tới thì cả hai là số trực tiếp */
+function goalRef(y){
+  const cy=+today().slice(0,4),now=curSnap();
+  if(y>cy)return {start:now,end:now};
+  const D=yearData(y);return {start:D.start||now,end:y===cy?now:(D.end||now)}}
+const goalBank=ids=>live().filter(a=>a.type==='bank'&&(ids||[]).includes(a.id)).reduce((s,a)=>s+valueOf(a),0);
+const goalSaved=y=>{const l=S.cashflows.filter(x=>+x.day.slice(0,4)===y);return cfSum(l,'income')-cfSum(l,'expense')};
+function goalInfo(g){
+  const y=+g.year,k=g.kind,target=+g.target||0,ref=goalRef(y);
+  const auto=['save','custom','emergency'].includes(k)?0:goalPick(k,ref.start);
+  const base=g.start_value!=null?+g.start_value:auto;
+  const now=k==='save'?goalSaved(y):k==='custom'?+g.current||0:k==='emergency'?goalBank(g.account_ids):goalPick(k,ref.end);
+  let done,need; // phần đã làm được / phần phải làm
+  if(GOAL_DROP.includes(k)){done=base-now;need=target}
+  else if(GOAL_DELTA.includes(k)){done=now-base;need=target-base}
+  else{done=now;need=target}
+  const p=need>0?done/need:(now>=target?1:0);
+  const left=Math.max(0,need-done);
+  const t0=dParse(y+'-01-01'),t1=dParse(g.due),t=dParse(today());
+  const el=Math.max(0,Math.min(1,(t-t0)/Math.max(864e5,t1-t0)));
+  const from=need>0&&!GOAL_DROP.includes(k)&&!GOAL_DELTA.includes(k)&&k!=='save'?Math.max(0,Math.min(1,base/need)):0;
+  const pace=from+(1-from)*el; // tiến độ nên đạt tới hôm nay nếu đi đều
+  const a=t>t0?t:t0,ms=t1<a?0:Math.max(1,(t1.getFullYear()-a.getFullYear())*12+t1.getMonth()-a.getMonth()+1);
+  const st=p>=1?'done':t<t0?'wait':t>t1?'miss':p>=pace-.03?'ok':'slow';
+  return {k,target,base,now,done,need,p,left,pace,ms,st,el}}
+const GOAL_ST={done:['Đã đạt','ok'],ok:['Đúng tiến độ','ok'],slow:['Đang chậm','warn'],miss:['Chưa đạt','bad'],wait:['Chưa bắt đầu','']};
+const goalPct=i=>nf.format(Math.floor(Math.max(0,i.p)*100))+'%';
+const goalBar=(i,c)=>`<div class="bbar gbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0,Math.min(100,Math.floor(i.p*100)))}"><i style="width:${Math.max(0,Math.min(100,i.p*100)).toFixed(1)}%;background:${c}"></i>${i.st==='ok'||i.st==='slow'?`<u style="left:${(i.pace*100).toFixed(1)}%" title="Mức nên đạt tới hôm nay"></u>`:''}</div>`;
+function goalCard(g){
+  const K=GOAL_KINDS[g.kind],i=goalInfo(g),[sl,sc]=GOAL_ST[i.st];
+  const drop=GOAL_DROP.includes(g.kind),delta=GOAL_DELTA.includes(g.kind);
+  const main=drop?`${esc(vnd(Math.max(0,i.done)))} <span class="mute">/ ${esc(vnd(i.target))}</span>`:`${esc(vnd(i.now))} <span class="mute">/ ${esc(vnd(i.target))}</span>`;
+  const facts=[];
+  if(delta)facts.push(['Mốc đầu năm',vnd(i.base)]);
+  if(drop)facts.push([g.kind==='collect'?'Chưa thu về':'Đang còn nợ',vnd(i.now)]);
+  facts.push([i.p>=1?'Vượt mục tiêu':'Còn thiếu',i.p>=1?vnd(Math.max(0,i.done-i.need)):vnd(i.left)]);
+  facts.push(['Cần mỗi tháng',i.p>=1||!i.ms?'—':vnd(i.left/i.ms)]);
+  const warn=g.kind==='emergency'&&!(g.account_ids||[]).some(id=>live().some(a=>a.id===id))?'Chưa chọn tài khoản giữ quỹ. Bấm Sửa để chọn.':
+    (delta||drop)&&i.done<0?(drop?'Số nợ đang cao hơn đầu năm ':'Đang thấp hơn đầu năm ')+vnd(-i.done)+'.':g.kind==='save'&&i.now<0?'Năm nay đang chi nhiều hơn thu.':'';
+  return `<div class="card pc goal"><div class="ghead"><span class="goic" style="color:${K.c};background:color-mix(in srgb,${K.c} 15%,transparent)">${icon(K.ic)}</span><span class="gname"><b>${esc(g.name)}</b><small>${esc(K.label)} · hạn ${esc(dFmt(g.due))}</small></span><span class="badge ${sc}">${sl}</span></div>
+    <div class="bline"><span class="num gmain">${main}</span><b class="num">${goalPct(i)}</b></div>${goalBar(i,K.c)}
+    <div class="gfacts">${facts.map(([l,v])=>`<div><span class="lbl">${l}</span><b class="num">${esc(v)}</b></div>`).join('')}</div>
+    ${warn?`<p class="hint down">${esc(warn)}</p>`:''}${g.note?`<p class="hint">${esc(g.note)}</p>`:''}
+    <div class="row"><button class="btn sm" type="button" data-goaledit="${g.id}">${g.kind==='custom'?'Cập nhật':'Sửa'}</button></div></div>`}
+const goalKinds=()=>Object.keys(GOAL_KINDS).filter(k=>k!=='payoff'||live().some(a=>a.type==='debt'));
+function viewGoals(){
+  const y=goalYear(),l=goalsOf(y),I=l.map(goalInfo),cy=+today().slice(0,4);
+  const have=new Set(l.map(g=>g.kind));const rest=goalKinds().filter(k=>k==='custom'||!have.has(k));
+  const picks=rest.map(k=>{const K=GOAL_KINDS[k];return `<button type="button" class="gpick" data-goaladd="${k}"><span class="goic" style="color:${K.c};background:color-mix(in srgb,${K.c} 15%,transparent)">${icon(K.ic)}</span><span><b>${K.label}</b><small>${K.desc}</small></span>${icon('plus')}</button>`}).join('');
+  const avg=I.length?I.reduce((s,i)=>s+Math.max(0,Math.min(1,i.p)),0)/I.length:0;
+  const el=Math.max(0,Math.min(1,(dParse(today())-dParse(y+'-01-01'))/(dParse(y+'-12-31')-dParse(y+'-01-01'))));
+  const good=I.filter(i=>i.st==='ok'||i.st==='done').length;
+  return `<div class="vhead cfhead"><h2>Mục tiêu năm</h2>
+    <div class="mnav"><button class="iconbtn" type="button" data-goalyr="-1" aria-label="Năm trước" ${y>2026?'':'disabled'}>‹</button><b>Năm ${y}</b><button class="iconbtn" type="button" data-goalyr="1" aria-label="Năm sau" ${y<cy+5?'':'disabled'}>›</button></div>
+    <button class="btn dark" type="button" data-goaladd="">${icon('plus')}Thêm</button></div>
+  ${l.length?`<div class="kpis">${kpi('Tiến độ',esc(nf.format(Math.floor(avg*100)))+'%','trung bình '+l.length+' mục tiêu')}${kpi('Đúng hạn',y>cy?'—':good+' / '+l.length,y>cy?'tính từ 01/01/'+y:'mục tiêu đạt hoặc kịp')}${kpi('Đã qua',esc(nf.format(Math.floor(el*100)))+'%','thời gian của năm')}</div>
+  <div class="goals">${l.map(goalCard).join('')}</div>
+  ${y===cy?'<p class="hint bhint"><u class="paceic"></u>Vạch dọc: mức nên đạt tới hôm nay nếu đi đều cả năm.</p>':''}`
+  :`<div class="note">Chọn <b>3 đến 5 mục tiêu</b> quan trọng nhất cho năm ${y}. Mỗi mục tiêu là một con số và một hạn; app tự tính tiến độ từ số liệu của bạn.</div>`}
+  ${picks?`<h3 class="sec">${l.length?'Thêm hạng mục':'Các hạng mục'}</h3><div class="gpicks">${picks}</div>`:''}`}
+function goalsMini(){
+  const y=+today().slice(0,4);const yy=goalsOf(y).length?y:goalYear();const l=goalsOf(yy);if(!l.length)return '';
+  return `<div class="card pc gmini"><div class="dhead"><span class="ic">${icon('goals')}</span><span class="lbl">Mục tiêu ${yy}</span><button class="linkbtn mla" type="button" data-go="goals">Xem tất cả</button></div>
+    <ul class="blist">${l.map(g=>{const i=goalInfo(g);return `<li><div class="bline"><span class="bname"><i style="background:${GOAL_KINDS[g.kind].c}"></i>${esc(g.name)}</span><b class="num">${goalPct(i)}</b></div>${goalBar(i,GOAL_KINDS[g.kind].c)}</li>`}).join('')}</ul></div>`}
+
+/* --- gợi ý con số, chỉ dựa trên dữ liệu có thật trong app --- */
+function goalMonthly(kind){ // chi hoặc thu trung bình mỗi tháng: tháng đã trọn → khoản định kỳ/ngân sách
+  const by={};for(const x of S.cashflows)if(x.kind===kind&&ym(x.day)<ym(today()))by[ym(x.day)]=(by[ym(x.day)]||0)+(+x.amount||0);
+  const v=Object.values(by).slice(-6);if(v.length)return v.reduce((a,b)=>a+b,0)/v.length;
+  if(kind==='expense'&&S.budgets.length)return S.budgets.reduce((s,b)=>s+ +b.amount,0);
+  return S.recurring.filter(r=>r.active!==false&&r.kind===kind).reduce((s,r)=>s+ +r.amount,0)}
+function goalSuggest(k,y){
+  const b=goalPick(k,goalRef(y).start),rd=v=>Math.round(v/1e6)*1e6;
+  if(k==='net'||k==='invest')return b>=1e7?{t:`Mốc ${vnd(b)}.`,o:[['+10%',rd(b*1.1)],['+15%',rd(b*1.15)]]}:{t:''};
+  if(k==='emergency'){const m=goalMonthly('expense');return m?{t:`Bạn chi khoảng ${vnd(m)}/tháng.`,o:[['3 tháng',rd(m*3)],['6 tháng',rd(m*6)]]}:{t:'Lấy tiền chi mỗi tháng nhân 3 đến 6. Khi có ngân sách hoặc sổ Thu chi, app sẽ gợi ý con số.'}}
+  if(k==='save'){const m=goalMonthly('income');return m?{t:`Thu khoảng ${vnd(m)}/tháng.`,o:[['20% thu nhập',rd(m*12*.2)],['30% thu nhập',rd(m*12*.3)]]}:{t:'Mức thường dùng là 20–30% thu nhập cả năm.'}}
+  if(k==='collect'||k==='payoff'){if(!b)return {t:''};
+    const r=live().filter(a=>a.type==='receivable').reduce((s,a)=>s+valueOf(a),0);
+    return {t:`Hiện còn ${vnd(b)}.`,o:[...(k==='collect'&&r&&r<b?[['Riêng tiền nợ',r]]:[['Một nửa',rd(b/2)]]),['Toàn bộ',b]]}}
+  if(k==='child'){const m=live().filter(a=>a.type==='savings').reduce((s,a)=>s+(+a.monthly_amount||0),0);const now=dParse(today());
+    const n=Math.max(0,(y-now.getFullYear())*12+11-now.getMonth());
+    return m&&n?{t:`Đang góp ${vnd(m)}/tháng.`,o:[['Góp đều tới hết năm',goalPick(k,curSnap())+m*n]]}:{t:''}}
+  return {t:''}}
+function openGoal(id,kind,keep){
+  const x=id?S.goals.find(g=>g.id===id):null,q=keep||{},ks=goalKinds();
+  const k=kind||x?.kind||ks.find(z=>!goalsOf(goalYear()).some(g=>g.kind===z))||'custom',K=GOAL_KINDS[k],y=x?+x.year:goalYear();
+  if(!ks.includes(k))ks.push(k);
+  const s=goalSuggest(k,y),bl=banks();
+  const auto=['net','invest','collect','payoff','child'].includes(k);
+  $('#frm').innerHTML=`<h3>${x?'Sửa mục tiêu':'Thêm mục tiêu'} ${y}</h3>
+    <label class="field">Hạng mục<select id="f_gkind" name="kind" ${x?'disabled':''}>${ks.map(z=>`<option value="${z}" ${z===k?'selected':''}>${GOAL_KINDS[z].label}</option>`).join('')}</select></label>
+    <p class="hint" style="margin:0">${K.desc}</p>
+    ${F('name','Tên mục tiêu','text',q.name??(x?x.name:k==='custom'?'':K.label+' '+y),'required maxlength="80" autocomplete="off" placeholder="VD: Du lịch hè, Mua laptop"')}
+    <label class="field big-amt">${K.tl}<input id="f_target" name="target" type="text" class="money" inputmode="numeric" autocomplete="off" required value="${esc(q.target??(x?fmtMoney(x.target):''))}" placeholder="0"></label>
+    ${s.t||s.o?`<div class="gsug"><span class="hint">${esc(s.t)}</span>${(s.o||[]).filter(o=>o[1]>0).map(([l,v])=>`<button type="button" class="catchip" data-goalsug="${v}">${esc(l)}: ${esc(vnd(v))}</button>`).join('')}</div>`:''}
+    ${k==='custom'?F('current','Đã có','money',x?x.current:''):''}
+    ${k==='emergency'?`<div class="field"><span>Tài khoản giữ quỹ</span>${bl.map(b=>`<label class="check"><input type="checkbox" name="acc" value="${esc(b.id)}" ${x&&(x.account_ids||[]).includes(b.id)?'checked':''}> ${esc(b.name)} <span class="mute num">${esc(vnd(valueOf(b)))}</span></label>`).join('')||'<span class="hint">Chưa có tài khoản ngân hàng nào.</span>'}</div>`:''}
+    <div class="g2">${F('due','Hạn','date',q.due??(x?x.due:y+'-12-31'),`required min="${y}-01-01" max="${y}-12-31"`)}${auto?F('start_value','Mốc đầu năm (trống = tự lấy)','money',x?x.start_value:''):''}</div>
+    ${F('note','Ghi chú','text',q.note??(x?x.note:''),'maxlength="200" autocomplete="off"')}
+    <p class="hint" id="frmErr"></p>
+    <div class="row">${x?'<button class="btn danger" type="button" id="btnGoalDel">Xoá</button>':''}<span class="sp"></span><button class="btn" type="button" id="btnCancel">Huỷ</button><button class="btn dark" type="submit">${x?'Lưu':'Thêm'}</button></div>`;
+  Object.assign($('#frm').dataset,{mode:'goal',id:id||'',type:k});
+  if(!$('#dlg').open)$('#dlg').showModal();
+}
+const GOALDB={
+  async save(g,old){
+    if(S.mode==='cloud'){const q=old?S.sb.from('goals').update({...g,updated_at:new Date().toISOString()}).eq('id',old.id):S.sb.from('goals').insert({...g,user_id:S.user.id});
+      const {data,error}=await q.select().single();if(error)throw error;return data}
+    return {...g,id:old?old.id:uid(),created_at:old?.created_at||new Date().toISOString()}},
+  async del(id){if(S.mode==='cloud'){const {error}=await S.sb.from('goals').delete().eq('id',id);if(error)throw error}}};
+async function submitGoal(){
+  const f=$('#frm'),fd=new FormData(f),err=$('#frmErr'),k=f.dataset.type;
+  const old=f.dataset.id?S.goals.find(g=>g.id===f.dataset.id):null,y=old?+old.year:goalYear();
+  const sv=$('#f_start_value')?parseMoney($('#f_start_value').value):NaN;
+  const g={year:y,kind:k,name:String(fd.get('name')||'').trim(),target:numIn('target'),due:fd.get('due')||'',note:String(fd.get('note')||'').trim()||null,
+    start_value:isNaN(sv)?null:sv,current:k==='custom'?numIn('current'):null,account_ids:k==='emergency'?fd.getAll('acc'):[]};
+  if(k==='custom')g.start_value=old?old.start_value:g.current;
+  if(k==='emergency')g.start_value=old&&String(old.account_ids)===String(g.account_ids)?old.start_value:goalBank(g.account_ids);
+  if(!g.name){err.textContent='Đặt tên cho mục tiêu.';return}
+  if(!(g.target>0)){err.textContent='Nhập số tiền lớn hơn 0.';return}
+  if(g.due.slice(0,4)!==String(y)){err.textContent='Hạn phải nằm trong năm '+y+'.';return}
+  if(k==='emergency'&&!g.account_ids.length){err.textContent='Chọn ít nhất một tài khoản giữ quỹ.';return}
+  const b=g.start_value??goalPick(k,goalRef(y).start);
+  if(GOAL_DELTA.includes(k)&&g.target<=b){err.textContent='Mục tiêu cần cao hơn mốc đầu năm ('+vnd(b)+').';return}
+  if(GOAL_DROP.includes(k)&&g.target>b){err.textContent='Số này lớn hơn tổng đang còn ('+vnd(b)+').';return}
+  try{const s=await GOALDB.save(g,old);if(old)Object.assign(old,s);else S.goals.push(s);lsSave();$('#dlg').close();S.animTab=null;render();ok((old?'Đã cập nhật ':'Đã thêm ')+'mục tiêu “'+g.name+'”.')}
+  catch(ex){err.textContent='Lỗi khi lưu: '+(ex.message||ex);fail('Chưa lưu được: '+(ex.message||ex))}
+}
+async function goalDelete(){
+  const b=$('#btnGoalDel');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Bấm lần nữa để xoá';return}
+  const id=$('#frm').dataset.id;
+  try{await GOALDB.del(id);S.goals=S.goals.filter(g=>g.id!==id);lsSave();$('#dlg').close();S.animTab=null;render();ok('Đã xoá mục tiêu.')}
+  catch(ex){$('#frmErr').textContent='Lỗi khi xoá: '+(ex.message||ex);fail('Chưa xoá được: '+(ex.message||ex))}
+}
+
 function alertBanner(t){$('#banner').innerHTML='<div class="wrap">'+esc(t)+'</div>'}
 function openSettings(){
   const modeTxt={demo:'Bản xem trước: số liệu lấy từ sheet Tài chính 2026, giá cố định theo sheet, không lưu thay đổi. Triển khai lên Vercel để có giá trực tiếp và lưu dữ liệu.',local:'Đang chạy trên máy chủ nhưng chưa cấu hình Supabase: dữ liệu chỉ lưu trong trình duyệt này.',cloud:'Đã kết nối Supabase'+(S.user?' · '+S.user.email:'')+'. Dữ liệu đồng bộ giữa các thiết bị.'}[S.mode];
@@ -1610,6 +1763,11 @@ document.addEventListener('click',e=>{
   if(t.dataset.cfmonth){S.cfMonth=addMonth(S.cfMonth||cfDefaultMonth(),+t.dataset.cfmonth);S.animTab=null;renderView();return}
   if(t.dataset.cfscope){S.cfScope=t.dataset.cfscope;renderView();return}
   if(t.dataset.cfcat!=null){const i=$('#f_category');if(i){i.value=t.dataset.cfcat;$('#frm').querySelectorAll('.catchip').forEach(c=>c.setAttribute('aria-pressed',c===t));}return}
+  if(t.dataset.goaladd!=null){openGoal(null,t.dataset.goaladd||null);return}
+  if(t.dataset.goaledit){openGoal(t.dataset.goaledit);return}
+  if(t.dataset.goalyr){S.goalYear=goalYear()+ +t.dataset.goalyr;S.animTab=null;renderView();return}
+  if(t.dataset.goalsug){$('#f_target').value=fmtMoney(+t.dataset.goalsug);return}
+  if(t.id==='btnGoalDel'){goalDelete();return}
   if(t.id==='btnReconcile'){openReconcile();return}
   if(t.id==='btnBudget'){openBudget();return}
   if(t.dataset.goldadd){openGold(null,t.dataset.goldadd);return}
@@ -1656,6 +1814,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='cfQuickForm'){e.prevent
 $('#frm').addEventListener('input',e=>{if(e.target.classList?.contains('money'))maskMoney(e.target);tradeCalc();cashCalc();cfCalc();budCalc();goldCalc();if(e.target.id==='f_note')cfDetectDay();if(e.target.id==='f_day'&&$('#frm').dataset.mode==='cf'){$('#frm').dataset.dayManual='1';const h=$('#cfDayHint');if(h)h.textContent='Đã chọn ngày thủ công.'}if(e.target.id==='f_category')$('#frm').querySelectorAll('.catchip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.cfcat===e.target.value))});
 $('#frm').addEventListener('change',e=>{
   if(e.target.id==='f_type')openEdit(e.target.value);
+  if(e.target.id==='f_gkind'){openGoal(null,e.target.value);return}
   if(e.target.name==='_k')openEdit('stock',null,e.target.value==='1');
   if(e.target.id==='f_channel')openTrade(e.target.value==='Crypto'?'crypto':'stock');
   if($('#frm').dataset.mode==='rule'&&e.target.name==='kind'){const k=ruleKeep();k.kind=e.target.value;k.category='';openRule($('#frm').dataset.id||null,k);return}
@@ -1664,7 +1823,7 @@ $('#frm').addEventListener('change',e=>{
   cfCalc();
   tradeCalc();cashCalc()});
 $('#frmSet').addEventListener('submit',e=>{e.preventDefault();S.set.usdVnd=$('#f_usdVnd').value;if($('#f_cfStart').value)S.set.cfStart=$('#f_cfStart').value;S.cfMonth=null;S.set.interval=+$('#f_interval').value||15;lsSaveSet();startPolling();$('#dlgSet').close();render();ok('Đã lưu cài đặt.')});
-function route(){const h=location.hash.slice(1);S.tab=['overview','cashflow','trades','history','yearly','gold',...ORDER].includes(h)?h:'overview';renderView()}
+function route(){const h=location.hash.slice(1);S.tab=['overview','cashflow','trades','history','yearly','gold','goals',...ORDER].includes(h)?h:'overview';renderView()}
 addEventListener('hashchange',()=>{route();const m=$('#dlgMore');if(m.open)m.close();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 $('#dlgMore').addEventListener('click',e=>{if(e.target.id==='dlgMore')e.target.close()});
 const ro=new ResizeObserver(()=>drawChart());ro.observe($('#chart'));

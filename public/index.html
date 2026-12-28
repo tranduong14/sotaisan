@@ -74,6 +74,17 @@ pre,.scroll{overflow-x:auto}
 .ytot td{background:var(--muted);font-weight:600}
 @media (max-width:600px){td.ycat{display:none!important}}
 .dhead .lg{flex-wrap:wrap;justify-content:flex-end}
+.goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-bottom:12px}
+.goal{display:flex;flex-direction:column;gap:12px}.goal .bbar{height:10px;margin:0}.goal .hint{margin:0}.goal .row{margin-top:auto}
+.goal .bline{flex-wrap:wrap}.goal .gmain{font-weight:600}.goal .gmain .mute{font-weight:400}
+.ghead{display:flex;align-items:center;gap:10px}.goic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}.goic svg.i{width:18px;height:18px}
+.gname{flex:1;display:grid;line-height:1.3}.gname b{overflow-wrap:anywhere}.gname small{color:var(--mute);font-size:12.5px}.ghead .badge{flex:none}
+.gfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 16px}.gfacts b{display:block;font-size:14.5px;font-weight:600}.gfacts .lbl{font-size:12.5px}
+.gpicks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.gpick{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);transition:border-color .2s}
+.gpick:hover{border-color:var(--mute)}.gpick:focus-visible{outline:2px solid var(--ring);outline-offset:2px}.gpick>span:nth-child(2){flex:1;display:grid;line-height:1.35}.gpick small{color:var(--mute);font-size:13px}.gpick>svg{color:var(--mute)}
+.gsug{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.gsug .hint{flex-basis:100%}
+.gmini{margin-top:12px}.gmini .blist{margin-top:12px}
 @media (max-width:760px){.dhead{flex-wrap:wrap}.dhead .lg{width:100%;justify-content:flex-start;margin:4px 0 0}}
 
 }
@@ -527,6 +538,6 @@ dialog .row .btn{min-height:44px;min-width:96px;justify-content:center}
 <dialog id="dlgMore" aria-label="Các mục khác"><div class="more" id="moreList"></div></dialog>
 
 <script src="/vendor/supabase-2.45.4.js"></script>
-<script src="/app.js?v=48adf406"></script>
+<script src="/app.js?v=5ed55964"></script>
 </body>
 </html>

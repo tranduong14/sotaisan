@@ -6,10 +6,12 @@
   "4": "lib/prices.js",
   "5": "Design System Master File",
   "6": "boot",
-  "7": "lkSubmit",
+  "7": "render",
   "8": "package.json",
   "9": "Sổ tài sản — quản lý tài chính cá nhân",
-  "10": "cfApplyLocal",
+  "10": "public.goals",
   "11": "vercel.json",
-  "12": "config.js"
+  "12": "config.js",
+  "13": "goalInfo",
+  "14": "CLAUDE.md"
 }

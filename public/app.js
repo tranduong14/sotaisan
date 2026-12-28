@@ -40,6 +40,8 @@ Object.assign(IC,{
  cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
  pie:'<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>'});
 IC.yearly='<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx=".5"/><rect x="12" y="8" width="3" height="10" rx=".5"/><rect x="17" y="5" width="3" height="13" rx=".5"/>';
+Object.assign(IC,{heart:'<path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>',book:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+ plane:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',work:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>',home:'<path d="m3 10 9-7 9 7v11H3z"/><path d="M9 21v-8h6v8"/>'});
 IC.goals='<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>';
 IC.x='<path d="M18 6 6 18M6 6l12 12"/>';
 IC.alert='<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>';
@@ -1569,9 +1571,31 @@ const GOAL_KINDS={
   child:{label:'Quỹ cho con',ic:'savings',c:'#22D3EE',tl:'Số dư quỹ muốn đạt',desc:'Số dư quỹ tiết kiệm cho con, tính riêng với tổng tài sản.'},
   invest:{label:'Đầu tư',ic:'stock',c:'#F7931A',tl:'Giá trị danh mục muốn đạt',desc:'Crypto, chứng khoán và vàng đầu tư. Lên xuống theo giá thị trường.'},
   custom:{label:'Mua sắm / khác',ic:'calendar',c:'#F472B6',tl:'Số tiền cần có',desc:'Mua xe, du lịch, học phí… Bạn tự cập nhật số đã có.'}};
+/* Nhóm mục tiêu theo "bánh xe cuộc đời". Ngoài tài chính: mỗi mục tiêu là một số đếm được + đơn vị (kind = 'life').
+   Mẫu: [tên, đơn vị, mục tiêu cả năm, bước cộng nhanh, có đi từ mốc xuất phát không] */
+const GOAL_AREAS={
+  finance:{label:'Tài chính',ic:'wallet',c:'#3ECF8E',desc:'Tổng tài sản, quỹ dự phòng, tiền để dành, thu hồi nợ, quỹ cho con, đầu tư.'},
+  health:{label:'Sức khoẻ',ic:'heart',c:'#F87171',desc:'Vận động, tập sức mạnh, cân nặng, giấc ngủ, khám định kỳ.',
+    note:'Mức khuyến nghị cho người lớn: 150 phút vận động vừa sức và 2 buổi tập sức mạnh mỗi tuần.',
+    t:[['Vận động đều','phút',7800,30],['Tập sức mạnh','buổi',104,1],['Cân nặng','kg',null,null,true],['Ngủ đủ 7 tiếng','đêm',250,1],['Khám sức khoẻ tổng quát','lần',1,1]]},
+  family:{label:'Gia đình',ic:'home',c:'#22D3EE',desc:'Thời gian cho con, vợ chồng, bố mẹ, chuyến đi cả nhà.',
+    t:[['Buổi chơi riêng với con','buổi',52,1],['Buổi hẹn hai vợ chồng','buổi',12,1],['Về thăm bố mẹ','lần',12,1],['Chuyến đi cả nhà','chuyến',2,1]]},
+  work:{label:'Công việc',ic:'work',c:'#3B82F6',desc:'Khách hàng, dự án, nguồn thu mới, kỹ năng nghề.',
+    t:[['Khách hàng mới','khách',12,1],['Dự án hoàn thành','dự án',4,1],['Nguồn thu mới','nguồn',1,1]]},
+  learn:{label:'Học tập',ic:'book',c:'#FACC15',desc:'Đọc sách, khoá học, ngoại ngữ, chứng chỉ.',
+    t:[['Đọc sách','cuốn',12,1],['Khoá học hoàn thành','khoá',2,1],['Giờ học ngoại ngữ','giờ',100,1]]},
+  fun:{label:'Trải nghiệm',ic:'plane',c:'#F7931A',desc:'Du lịch, sở thích, ngày nghỉ thật sự.',
+    t:[['Chuyến du lịch','chuyến',2,1],['Ngày nghỉ không đụng việc','ngày',24,1],['Thử điều mới','lần',4,1]]},
+  social:{label:'Bạn bè & cộng đồng',ic:'receivable',c:'#A78BFA',desc:'Gặp bạn bè, giúp đỡ người khác, thiện nguyện.',
+    t:[['Gặp bạn thân','lần',12,1],['Hoạt động thiện nguyện','lần',4,1]]}};
+const areaOf=g=>GOAL_AREAS[g.area]&&g.kind==='life'?g.area:'finance';
+const gLook=g=>g.kind==='life'?{...GOAL_AREAS[areaOf(g)]}:GOAL_KINDS[g.kind];
+const nf1=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1});
+const gVal=(g,v)=>g.kind==='life'?nf1.format(v)+' '+(g.unit||''):vnd(v);
+const goalIc=(K)=>`<span class="goic" style="color:${K.c};background:color-mix(in srgb,${K.c} 15%,transparent)">${icon(K.ic)}</span>`;
 const GOAL_DELTA=['net','invest'],GOAL_DROP=['collect','payoff'];
 const goalYear=()=>S.goalYear||(S.goalYear=Math.max(+today().slice(0,4),+cfStart().slice(0,4)));
-const goalsOf=y=>S.goals.filter(g=>+g.year===y).sort((a,b)=>Object.keys(GOAL_KINDS).indexOf(a.kind)-Object.keys(GOAL_KINDS).indexOf(b.kind)||((a.created_at||'')<(b.created_at||'')?-1:1));
+const goalsOf=y=>S.goals.filter(g=>+g.year===y).sort((a,b)=>Object.keys(GOAL_AREAS).indexOf(areaOf(a))-Object.keys(GOAL_AREAS).indexOf(areaOf(b))||Object.keys(GOAL_KINDS).indexOf(a.kind)-Object.keys(GOAL_KINDS).indexOf(b.kind)||((a.created_at||'')<(b.created_at||'')?-1:1));
 const goalPick=(k,s)=>!s?0:k==='net'?+s.total||0:k==='invest'?(+s.crypto||0)+(+s.stock||0)+(+s.gold||0):k==='collect'?(+s.receivable||0)+(+s.loan||0):k==='payoff'?+s.debt||0:k==='child'?+s.savings||0:0;
 /* mốc đầu năm và số hiện tại của năm y: năm chưa tới thì cả hai là số trực tiếp */
 function goalRef(y){
@@ -1582,18 +1606,20 @@ const goalBank=ids=>live().filter(a=>a.type==='bank'&&(ids||[]).includes(a.id)).
 const goalSaved=y=>{const l=S.cashflows.filter(x=>+x.day.slice(0,4)===y);return cfSum(l,'income')-cfSum(l,'expense')};
 function goalInfo(g){
   const y=+g.year,k=g.kind,target=+g.target||0,ref=goalRef(y);
-  const auto=['save','custom','emergency'].includes(k)?0:goalPick(k,ref.start);
+  const life=k==='life';
+  const auto=['save','custom','emergency','life'].includes(k)?0:goalPick(k,ref.start);
   const base=g.start_value!=null?+g.start_value:auto;
-  const now=k==='save'?goalSaved(y):k==='custom'?+g.current||0:k==='emergency'?goalBank(g.account_ids):goalPick(k,ref.end);
+  const now=k==='save'?goalSaved(y):k==='custom'?+g.current||0:life?+(g.current??base):k==='emergency'?goalBank(g.account_ids):goalPick(k,ref.end);
   let done,need; // phần đã làm được / phần phải làm
   if(GOAL_DROP.includes(k)){done=base-now;need=target}
   else if(GOAL_DELTA.includes(k)){done=now-base;need=target-base}
+  else if(life){const d=target<base?-1:1;done=(now-base)*d;need=(target-base)*d}
   else{done=now;need=target}
   const p=need>0?done/need:(now>=target?1:0);
   const left=Math.max(0,need-done);
   const t0=dParse(y+'-01-01'),t1=dParse(g.due),t=dParse(today());
   const el=Math.max(0,Math.min(1,(t-t0)/Math.max(864e5,t1-t0)));
-  const from=need>0&&!GOAL_DROP.includes(k)&&!GOAL_DELTA.includes(k)&&k!=='save'?Math.max(0,Math.min(1,base/need)):0;
+  const from=need>0&&!GOAL_DROP.includes(k)&&!GOAL_DELTA.includes(k)&&k!=='save'&&!life?Math.max(0,Math.min(1,base/need)):0;
   const pace=from+(1-from)*el; // tiến độ nên đạt tới hôm nay nếu đi đều
   const a=t>t0?t:t0,ms=t1<a?0:Math.max(1,(t1.getFullYear()-a.getFullYear())*12+t1.getMonth()-a.getMonth()+1);
   const st=p>=1?'done':t<t0?'wait':t>t1?'miss':p>=pace-.03?'ok':'slow';
@@ -1602,41 +1628,43 @@ const GOAL_ST={done:['Đã đạt','ok'],ok:['Đúng tiến độ','ok'],slow:['
 const goalPct=i=>nf.format(Math.floor(Math.max(0,i.p)*100))+'%';
 const goalBar=(i,c)=>`<div class="bbar gbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0,Math.min(100,Math.floor(i.p*100)))}"><i style="width:${Math.max(0,Math.min(100,i.p*100)).toFixed(1)}%;background:${c}"></i>${i.st==='ok'||i.st==='slow'?`<u style="left:${(i.pace*100).toFixed(1)}%" title="Mức nên đạt tới hôm nay"></u>`:''}</div>`;
 function goalCard(g){
-  const K=GOAL_KINDS[g.kind],i=goalInfo(g),[sl,sc]=GOAL_ST[i.st];
+  const life=g.kind==='life',K=gLook(g),i=goalInfo(g),[sl,sc]=GOAL_ST[i.st];
   const drop=GOAL_DROP.includes(g.kind),delta=GOAL_DELTA.includes(g.kind);
-  const main=drop?`${esc(vnd(Math.max(0,i.done)))} <span class="mute">/ ${esc(vnd(i.target))}</span>`:`${esc(vnd(i.now))} <span class="mute">/ ${esc(vnd(i.target))}</span>`;
+  const main=drop?`${esc(vnd(Math.max(0,i.done)))} <span class="mute">/ ${esc(vnd(i.target))}</span>`:`${esc(life?nf1.format(i.now):vnd(i.now))} <span class="mute">/ ${esc(gVal(g,i.target))}</span>`;
   const facts=[];
   if(delta)facts.push(['Mốc đầu năm',vnd(i.base)]);
+  if(life&&i.base)facts.push(['Xuất phát',gVal(g,i.base)]);
   if(drop)facts.push([g.kind==='collect'?'Chưa thu về':'Đang còn nợ',vnd(i.now)]);
-  facts.push([i.p>=1?'Vượt mục tiêu':'Còn thiếu',i.p>=1?vnd(Math.max(0,i.done-i.need)):vnd(i.left)]);
-  facts.push(['Cần mỗi tháng',i.p>=1||!i.ms?'—':vnd(i.left/i.ms)]);
+  facts.push([i.p>=1?'Vượt mục tiêu':'Còn thiếu',i.p>=1?gVal(g,Math.max(0,i.done-i.need)):gVal(g,i.left)]);
+  facts.push(['Cần mỗi tháng',i.p>=1||!i.ms?'—':gVal(g,i.left/i.ms)]);
   const warn=g.kind==='emergency'&&!(g.account_ids||[]).some(id=>live().some(a=>a.id===id))?'Chưa chọn tài khoản giữ quỹ. Bấm Sửa để chọn.':
     (delta||drop)&&i.done<0?(drop?'Số nợ đang cao hơn đầu năm ':'Đang thấp hơn đầu năm ')+vnd(-i.done)+'.':g.kind==='save'&&i.now<0?'Năm nay đang chi nhiều hơn thu.':'';
-  return `<div class="card pc goal"><div class="ghead"><span class="goic" style="color:${K.c};background:color-mix(in srgb,${K.c} 15%,transparent)">${icon(K.ic)}</span><span class="gname"><b>${esc(g.name)}</b><small>${esc(K.label)} · hạn ${esc(dFmt(g.due))}</small></span><span class="badge ${sc}">${sl}</span></div>
+  return `<div class="card pc goal"><div class="ghead">${goalIc(K)}<span class="gname"><b>${esc(g.name)}</b><small>${esc(K.label)} · hạn ${esc(dFmt(g.due))}</small></span><span class="badge ${sc}">${sl}</span></div>
     <div class="bline"><span class="num gmain">${main}</span><b class="num">${goalPct(i)}</b></div>${goalBar(i,K.c)}
     <div class="gfacts">${facts.map(([l,v])=>`<div><span class="lbl">${l}</span><b class="num">${esc(v)}</b></div>`).join('')}</div>
     ${warn?`<p class="hint down">${esc(warn)}</p>`:''}${g.note?`<p class="hint">${esc(g.note)}</p>`:''}
-    <div class="row"><button class="btn sm" type="button" data-goaledit="${g.id}">${g.kind==='custom'?'Cập nhật':'Sửa'}</button></div></div>`}
+    <div class="row">${life&&+g.step?`<button class="btn sm quick" type="button" data-goalstep="${g.id}">+${esc(gVal(g,+g.step))}</button>`:''}<button class="btn sm" type="button" data-goaledit="${g.id}">${g.kind==='custom'||(life&&!+g.step)?'Cập nhật':'Sửa'}</button></div></div>`}
 const goalKinds=()=>Object.keys(GOAL_KINDS).filter(k=>k!=='payoff'||live().some(a=>a.type==='debt'));
+const goalAvg=l=>l.length?l.reduce((s,g)=>s+Math.max(0,Math.min(1,goalInfo(g).p)),0)/l.length:0;
 function viewGoals(){
   const y=goalYear(),l=goalsOf(y),I=l.map(goalInfo),cy=+today().slice(0,4);
-  const have=new Set(l.map(g=>g.kind));const rest=goalKinds().filter(k=>k==='custom'||!have.has(k));
-  const picks=rest.map(k=>{const K=GOAL_KINDS[k];return `<button type="button" class="gpick" data-goaladd="${k}"><span class="goic" style="color:${K.c};background:color-mix(in srgb,${K.c} 15%,transparent)">${icon(K.ic)}</span><span><b>${K.label}</b><small>${K.desc}</small></span>${icon('plus')}</button>`}).join('');
-  const avg=I.length?I.reduce((s,i)=>s+Math.max(0,Math.min(1,i.p)),0)/I.length:0;
+  const picks=Object.entries(GOAL_AREAS).map(([k,K])=>`<button type="button" class="gpick" data-goalarea="${k}">${goalIc(K)}<span><b>${K.label}</b><small>${K.desc}</small></span>${icon('plus')}</button>`).join('');
+  const secs=Object.entries(GOAL_AREAS).map(([k,K])=>{const gs=l.filter(g=>areaOf(g)===k);return gs.length?`<h3 class="sec garea"><i style="background:${K.c}"></i>${K.label}<span class="mute num">${goalPct({p:goalAvg(gs)})}</span></h3><div class="goals">${gs.map(goalCard).join('')}</div>`:''}).join('');
+  const avg=goalAvg(l);
   const el=Math.max(0,Math.min(1,(dParse(today())-dParse(y+'-01-01'))/(dParse(y+'-12-31')-dParse(y+'-01-01'))));
   const good=I.filter(i=>i.st==='ok'||i.st==='done').length;
   return `<div class="vhead cfhead"><h2>Mục tiêu năm</h2>
     <div class="mnav"><button class="iconbtn" type="button" data-goalyr="-1" aria-label="Năm trước" ${y>2026?'':'disabled'}>‹</button><b>Năm ${y}</b><button class="iconbtn" type="button" data-goalyr="1" aria-label="Năm sau" ${y<cy+5?'':'disabled'}>›</button></div>
     <button class="btn dark" type="button" data-goaladd="">${icon('plus')}Thêm</button></div>
   ${l.length?`<div class="kpis">${kpi('Tiến độ',esc(nf.format(Math.floor(avg*100)))+'%','trung bình '+l.length+' mục tiêu')}${kpi('Đúng hạn',y>cy?'—':good+' / '+l.length,y>cy?'tính từ 01/01/'+y:'mục tiêu đạt hoặc kịp')}${kpi('Đã qua',esc(nf.format(Math.floor(el*100)))+'%','thời gian của năm')}</div>
-  <div class="goals">${l.map(goalCard).join('')}</div>
+  ${secs}
   ${y===cy?'<p class="hint bhint"><u class="paceic"></u>Vạch dọc: mức nên đạt tới hôm nay nếu đi đều cả năm.</p>':''}`
-  :`<div class="note">Chọn <b>3 đến 5 mục tiêu</b> quan trọng nhất cho năm ${y}. Mỗi mục tiêu là một con số và một hạn; app tự tính tiến độ từ số liệu của bạn.</div>`}
-  ${picks?`<h3 class="sec">${l.length?'Thêm hạng mục':'Các hạng mục'}</h3><div class="gpicks">${picks}</div>`:''}`}
+  :`<div class="note">Chọn <b>3 đến 5 mục tiêu</b> quan trọng nhất cho năm ${y}, không cần đủ mọi hạng mục. Mục tiêu tài chính tự tính tiến độ từ sổ; các mục khác bạn bấm cộng mỗi lần làm được.</div>`}
+  <h3 class="sec">${l.length?'Thêm mục tiêu theo hạng mục':'Các hạng mục'}</h3><div class="gpicks">${picks}</div>`}
 function goalsMini(){
   const y=+today().slice(0,4);const yy=goalsOf(y).length?y:goalYear();const l=goalsOf(yy);if(!l.length)return '';
   return `<div class="card pc gmini"><div class="dhead"><span class="ic">${icon('goals')}</span><span class="lbl">Mục tiêu ${yy}</span><button class="linkbtn mla" type="button" data-go="goals">Xem tất cả</button></div>
-    <ul class="blist">${l.map(g=>{const i=goalInfo(g);return `<li><div class="bline"><span class="bname"><i style="background:${GOAL_KINDS[g.kind].c}"></i>${esc(g.name)}</span><b class="num">${goalPct(i)}</b></div>${goalBar(i,GOAL_KINDS[g.kind].c)}</li>`}).join('')}</ul></div>`}
+    <ul class="blist">${new Set(l.map(areaOf)).size>1?Object.entries(GOAL_AREAS).map(([k,K])=>{const gs=l.filter(g=>areaOf(g)===k);if(!gs.length)return '';const p=goalAvg(gs);return `<li><div class="bline"><span class="bname"><i style="background:${K.c}"></i>${K.label} <span class="mute">· ${gs.length} mục tiêu</span></span><b class="num">${goalPct({p})}</b></div>${goalBar({p},K.c)}</li>`}).join(''):l.map(g=>{const i=goalInfo(g);return `<li><div class="bline"><span class="bname"><i style="background:${GOAL_KINDS[g.kind].c}"></i>${esc(g.name)}</span><b class="num">${goalPct(i)}</b></div>${goalBar(i,GOAL_KINDS[g.kind].c)}</li>`}).join('')}</ul></div>`}
 
 /* --- gợi ý con số, chỉ dựa trên dữ liệu có thật trong app --- */
 function goalMonthly(kind){ // chi hoặc thu trung bình mỗi tháng: tháng đã trọn → khoản định kỳ/ngân sách
@@ -1656,14 +1684,47 @@ function goalSuggest(k,y){
     const n=Math.max(0,(y-now.getFullYear())*12+11-now.getMonth());
     return m&&n?{t:`Đang góp ${vnd(m)}/tháng.`,o:[['Góp đều tới hết năm',goalPick(k,curSnap())+m*n]]}:{t:''}}
   return {t:''}}
-function openGoal(id,kind,keep){
-  const x=id?S.goals.find(g=>g.id===id):null,q=keep||{},ks=goalKinds();
+const areaSel=v=>`<label class="field">Hạng mục<select id="f_garea" name="area">${Object.entries(GOAL_AREAS).map(([k,K])=>`<option value="${k}" ${k===v?'selected':''}>${K.label}</option>`).join('')}</select></label>`;
+function openLife(x,ar){
+  const y=x?+x.year:goalYear(),K=GOAL_AREAS[ar],from=!!(x&&+x.start_value);
+  $('#frm').innerHTML=`<h3>${x?'Sửa mục tiêu':'Thêm mục tiêu'} ${y}</h3>${x?'':areaSel(ar)}
+    ${x?'':`<div class="gsug"><span class="hint">${K.note||'Chọn một gợi ý hoặc tự nhập.'}</span>${K.t.map((t,i)=>`<button type="button" class="catchip" data-goaltpl="${ar}:${i}">${esc(t[0])}${t[2]?': '+esc(nf.format(t[2])+' '+t[1]):''}</button>`).join('')}</div>`}
+    ${F('name','Tên mục tiêu','text',x?x.name:'','required maxlength="80" autocomplete="off"')}
+    <div class="g2">${F('target','Mục tiêu','decimal',x?x.target:'','required')}${F('unit','Đơn vị','text',x?x.unit:'','required maxlength="20" autocomplete="off" placeholder="VD: cuốn, buổi, kg"')}</div>
+    <div class="g2">${F('start_value','Xuất phát từ (trống = 0)','decimal',from?x.start_value:'')}${F('current','Hiện tại','decimal',x?x.current:'')}</div>
+    <div class="g2">${F('step','Nút cộng nhanh (trống = tắt)','decimal',x?x.step:1)}${F('due','Hạn','date',x?x.due:y+'-12-31',`required min="${y}-01-01" max="${y}-12-31"`)}</div>
+    ${F('note','Ghi chú','text',x?x.note:'','maxlength="200" autocomplete="off"')}
+    <p class="hint" id="frmErr"></p>
+    <div class="row">${x?'<button class="btn danger" type="button" id="btnGoalDel">Xoá</button>':''}<span class="sp"></span><button class="btn" type="button" id="btnCancel">Huỷ</button><button class="btn dark" type="submit">${x?'Lưu':'Thêm'}</button></div>`;
+  for(const [k,v] of [['target','VD: 12'],['start_value','VD: 75 (kg)'],['current','0'],['step','VD: 1']])$('#f_'+k).placeholder=v;
+  Object.assign($('#frm').dataset,{mode:'goal',id:x?x.id:'',type:'life',area:ar});
+  if(!$('#dlg').open)$('#dlg').showModal();
+}
+function goalTpl(v){const [ar,i]=v.split(':');const [n,u,t,st,from]=GOAL_AREAS[ar].t[+i];
+  const set=(k,z)=>{$('#f_'+k).value=z};set('name',n);set('unit',u);set('target',t?fmtDec(t):'');set('step',st||'');
+  if(from){$('#frmErr').textContent='Nhập số xuất phát, số hiện tại và số muốn đạt.';$('#f_start_value').focus()}else $('#frmErr').textContent=''}
+function lifeForm(old,y){
+  const f=$('#frm'),fd=new FormData(f),num=n=>{const t=$('#f_'+n).value.trim(),v=/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)?parseMoney(t):parseDec(t);return isNaN(v)?null:v};
+  const g={year:y,kind:'life',area:f.dataset.area,name:String(fd.get('name')||'').trim(),unit:String(fd.get('unit')||'').trim(),target:num('target'),start_value:num('start_value')||0,
+    current:num('current'),step:num('step'),due:fd.get('due')||'',note:String(fd.get('note')||'').trim()||null,account_ids:[]};
+  g.current??=g.start_value;if(!(g.step>0))g.step=null;
+  const e=!g.name?'Đặt tên cho mục tiêu.':!(g.target>0)?'Nhập mục tiêu lớn hơn 0.':!g.unit?'Nhập đơn vị, VD: buổi, cuốn, kg.':g.target===g.start_value?'Mục tiêu đang bằng số xuất phát.':g.due.slice(0,4)!==String(y)?'Hạn phải nằm trong năm '+y+'.':'';
+  if(e){$('#frmErr').textContent=e;return null}return g}
+async function goalStep(id,n,undo){
+  const g=S.goals.find(x=>x.id===id);if(!g)return;const was=+(g.current??g.start_value)||0,cur=Math.round((was+n)*100)/100;
+  try{const {id:_,user_id,created_at,updated_at,...row}=g;Object.assign(g,await GOALDB.save({...row,current:cur},g));lsSave();render();
+    if(undo)ok('Đã hoàn tác.');else toast(`<span>${esc(g.name)}: ${esc(gVal(g,cur))}.</span><button type="button" class="btn sm" data-goalundo="${g.id}:${n}">Hoàn tác</button>`)}
+  catch(ex){render();fail('Chưa lưu được: '+(ex.message||ex))}
+}
+function openGoal(id,kind,area){
+  const x=id?S.goals.find(g=>g.id===id):null,q={},ks=goalKinds();
+  const ar=x?areaOf(x):area||'finance';if(ar!=='finance')return openLife(x,ar);
   const k=kind||x?.kind||ks.find(z=>!goalsOf(goalYear()).some(g=>g.kind===z))||'custom',K=GOAL_KINDS[k],y=x?+x.year:goalYear();
   if(!ks.includes(k))ks.push(k);
   const s=goalSuggest(k,y),bl=banks();
   const auto=['net','invest','collect','payoff','child'].includes(k);
   $('#frm').innerHTML=`<h3>${x?'Sửa mục tiêu':'Thêm mục tiêu'} ${y}</h3>
-    <label class="field">Hạng mục<select id="f_gkind" name="kind" ${x?'disabled':''}>${ks.map(z=>`<option value="${z}" ${z===k?'selected':''}>${GOAL_KINDS[z].label}</option>`).join('')}</select></label>
+    ${x?'':areaSel('finance')}<label class="field">Loại mục tiêu<select id="f_gkind" name="kind" ${x?'disabled':''}>${ks.map(z=>`<option value="${z}" ${z===k?'selected':''}>${GOAL_KINDS[z].label}</option>`).join('')}</select></label>
     <p class="hint" style="margin:0">${K.desc}</p>
     ${F('name','Tên mục tiêu','text',q.name??(x?x.name:k==='custom'?'':K.label+' '+y),'required maxlength="80" autocomplete="off" placeholder="VD: Du lịch hè, Mua laptop"')}
     <label class="field big-amt">${K.tl}<input id="f_target" name="target" type="text" class="money" inputmode="numeric" autocomplete="off" required value="${esc(q.target??(x?fmtMoney(x.target):''))}" placeholder="0"></label>
@@ -1686,8 +1747,9 @@ const GOALDB={
 async function submitGoal(){
   const f=$('#frm'),fd=new FormData(f),err=$('#frmErr'),k=f.dataset.type;
   const old=f.dataset.id?S.goals.find(g=>g.id===f.dataset.id):null,y=old?+old.year:goalYear();
+  if(k==='life'){const g=lifeForm(old,y);if(!g)return;return goalSave(g,old)}
   const sv=$('#f_start_value')?parseMoney($('#f_start_value').value):NaN;
-  const g={year:y,kind:k,name:String(fd.get('name')||'').trim(),target:numIn('target'),due:fd.get('due')||'',note:String(fd.get('note')||'').trim()||null,
+  const g={year:y,kind:k,area:'finance',name:String(fd.get('name')||'').trim(),target:numIn('target'),due:fd.get('due')||'',note:String(fd.get('note')||'').trim()||null,
     start_value:isNaN(sv)?null:sv,current:k==='custom'?numIn('current'):null,account_ids:k==='emergency'?fd.getAll('acc'):[]};
   if(k==='custom')g.start_value=old?old.start_value:g.current;
   if(k==='emergency')g.start_value=old&&String(old.account_ids)===String(g.account_ids)?old.start_value:goalBank(g.account_ids);
@@ -1698,6 +1760,8 @@ async function submitGoal(){
   const b=g.start_value??goalPick(k,goalRef(y).start);
   if(GOAL_DELTA.includes(k)&&g.target<=b){err.textContent='Mục tiêu cần cao hơn mốc đầu năm ('+vnd(b)+').';return}
   if(GOAL_DROP.includes(k)&&g.target>b){err.textContent='Số này lớn hơn tổng đang còn ('+vnd(b)+').';return}
+  return goalSave(g,old)}
+async function goalSave(g,old){const err=$('#frmErr');
   try{const s=await GOALDB.save(g,old);if(old)Object.assign(old,s);else S.goals.push(s);lsSave();$('#dlg').close();S.animTab=null;render();ok((old?'Đã cập nhật ':'Đã thêm ')+'mục tiêu “'+g.name+'”.')}
   catch(ex){err.textContent='Lỗi khi lưu: '+(ex.message||ex);fail('Chưa lưu được: '+(ex.message||ex))}
 }
@@ -1764,6 +1828,10 @@ document.addEventListener('click',e=>{
   if(t.dataset.cfscope){S.cfScope=t.dataset.cfscope;renderView();return}
   if(t.dataset.cfcat!=null){const i=$('#f_category');if(i){i.value=t.dataset.cfcat;$('#frm').querySelectorAll('.catchip').forEach(c=>c.setAttribute('aria-pressed',c===t));}return}
   if(t.dataset.goaladd!=null){openGoal(null,t.dataset.goaladd||null);return}
+  if(t.dataset.goalarea){openGoal(null,null,t.dataset.goalarea);return}
+  if(t.dataset.goaltpl){goalTpl(t.dataset.goaltpl);return}
+  if(t.dataset.goalstep){t.disabled=true;goalStep(t.dataset.goalstep,+S.goals.find(g=>g.id===t.dataset.goalstep)?.step||0);return}
+  if(t.dataset.goalundo){t.disabled=true;const [i,n]=t.dataset.goalundo.split(':');goalStep(i,-n,true);return}
   if(t.dataset.goaledit){openGoal(t.dataset.goaledit);return}
   if(t.dataset.goalyr){S.goalYear=goalYear()+ +t.dataset.goalyr;S.animTab=null;renderView();return}
   if(t.dataset.goalsug){$('#f_target').value=fmtMoney(+t.dataset.goalsug);return}
@@ -1814,6 +1882,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='cfQuickForm'){e.prevent
 $('#frm').addEventListener('input',e=>{if(e.target.classList?.contains('money'))maskMoney(e.target);tradeCalc();cashCalc();cfCalc();budCalc();goldCalc();if(e.target.id==='f_note')cfDetectDay();if(e.target.id==='f_day'&&$('#frm').dataset.mode==='cf'){$('#frm').dataset.dayManual='1';const h=$('#cfDayHint');if(h)h.textContent='Đã chọn ngày thủ công.'}if(e.target.id==='f_category')$('#frm').querySelectorAll('.catchip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.cfcat===e.target.value))});
 $('#frm').addEventListener('change',e=>{
   if(e.target.id==='f_type')openEdit(e.target.value);
+  if(e.target.id==='f_garea'){openGoal(null,null,e.target.value);return}
   if(e.target.id==='f_gkind'){openGoal(null,e.target.value);return}
   if(e.target.name==='_k')openEdit('stock',null,e.target.value==='1');
   if(e.target.id==='f_channel')openTrade(e.target.value==='Crypto'?'crypto':'stock');

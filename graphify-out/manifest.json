@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "public/app.js": {
-    "mtime": 1798471589.5649855,
-    "seen": 1798471592.1087773,
-    "ast_hash": "5ed55964da20e71476633d7b64fd8554",
+    "mtime": 1798472002.3317144,
+    "seen": 1798472003.665641,
+    "ast_hash": "1401a03dfe1c1327519368d9603e05a9",
     "semantic_hash": ""
   },
   "supabase/cashflows.sql": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "public/index.html": {
-    "mtime": 1798471589.5663304,
-    "seen": 1798471592.1088119,
-    "ast_hash": "f86720c07c864e5c8f0ecb783e6db038",
+    "mtime": 1798472002.333398,
+    "seen": 1798472003.6656554,
+    "ast_hash": "b6e53ac7e5cf61fdd7eebac6b9464502",
     "semantic_hash": ""
   },
   "public/apple-touch-icon.png": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "supabase/goals.sql": {
-    "mtime": 1798471462.928055,
-    "seen": 1798471592.1087823,
-    "ast_hash": "6e8da471ffd3c8a8569db190f5b31a65",
+    "mtime": 1798471917.2437985,
+    "seen": 1798471933.2846065,
+    "ast_hash": "868f5311e8f25d273693e534878a8006",
     "semantic_hash": ""
   },
   "CLAUDE.md": {

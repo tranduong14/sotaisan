@@ -19,3 +19,12 @@ alter table public.goals enable row level security;
 drop policy if exists "own goals" on public.goals;
 create policy "own goals" on public.goals
   for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+-- Mục tiêu ngoài tài chính (kind = 'life'): nhóm, đơn vị, bước cộng nhanh
+alter table public.goals add column if not exists area text not null default 'finance';
+alter table public.goals add column if not exists unit text;
+alter table public.goals add column if not exists step numeric;
+alter table public.goals drop constraint if exists goals_area_check;
+alter table public.goals add constraint goals_area_check check (area in ('finance','health','family','work','learn','fun','social'));
+alter table public.goals drop constraint if exists goals_kind_check;
+alter table public.goals add constraint goals_kind_check check (kind in ('net','emergency','save','collect','payoff','child','invest','custom','life'));
